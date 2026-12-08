@@ -1,0 +1,60 @@
+.magno-history {
+  padding-block: clamp(3rem, 8vw, 6rem);
+  scroll-margin-top: 6rem;
+}
+
+.magno-history__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 4.5rem);
+  padding: clamp(1.5rem, 5vw, 4rem);
+  border: 1px solid #e4ccd4;
+  border-radius: 1.75rem;
+  background: #fff6f4;
+  color: #432b35;
+}
+
+.magno-history__eyebrow {
+  margin-bottom: .85rem;
+  color: #8b405b;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.magno-history__heading h2 {
+  margin: 0;
+  color: #432b35;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(2rem, 4.5vw, 3.7rem);
+  line-height: 1.08;
+}
+
+.magno-history__place {
+  margin: 1rem 0 0;
+  color: #714257;
+  font-weight: 600;
+}
+
+.magno-history__body {
+  font-size: clamp(1rem, 1.6vw, 1.1rem);
+  line-height: 1.7;
+}
+
+.magno-history__closing {
+  margin: 0;
+  padding-inline-start: 1rem;
+  border-inline-start: .2rem solid #ad647c;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.15em;
+  line-height: 1.5;
+}
+
+@media (max-width: 767.98px) {
+  .magno-history__panel {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 1.25rem;
+  }
+}
