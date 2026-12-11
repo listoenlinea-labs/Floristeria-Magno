@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="assets/css/admin-experience.css?v=1">
     <link rel="stylesheet" href="assets/css/admin-image-audit.css?v=1">
     <link rel="stylesheet" href="assets/css/admin-polish.css?v=2">
+    <link rel="stylesheet" href="assets/css/admin-marketing.css?v=1">
 </head>
 
 <body class="page-admin">
@@ -33,8 +34,8 @@
             </div>
 
             <div class="mb-3">
-                <label>Usuario</label>
-                <input id="loginUser" class="form-control" placeholder="Ej. dueño">
+                <label for="loginUser">Usuario</label>
+                <input id="loginUser" class="form-control" placeholder="Correo electrónico" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email">
             </div>
 
             <div class="mb-3">
@@ -42,27 +43,44 @@
                     Contraseña
                 </label>
 
-                <div class="input-group">
+                <div class="magno-password-field">
                     <input id="loginPass" type="password" class="form-control" placeholder="Contraseña"
                         autocomplete="current-password">
 
-                    <button type="button" class="btn btn-outline-secondary" id="toggleLoginPassword"
+                    <button type="button" class="magno-password-toggle" id="toggleLoginPassword"
                         aria-label="Mostrar contraseña" aria-pressed="false" onclick="togglePasswordVisibility()">
                         <i class="bi bi-eye" id="toggleLoginPasswordIcon"></i>
                     </button>
                 </div>
             </div>
 
+            <p id="loginStatus" class="magno-login-status" role="status" hidden></p>
             <button class="btn-gold w-100" id="loginButton" onclick="loginPanel()">
                 Entrar al panel
             </button>
 
+            <button type="button" id="forgotPassword" class="magno-forgot">Olvidé mi contraseña</button>
             <p class="small-muted mt-3 mb-0">
                 Las funciones disponibles dependen de las
                 credenciales utilizadas.
             </p>
         </section>
 
+        <dialog id="recoveryDialog" class="magno-recovery">
+            <form id="recoveryForm">
+                <div class="marketing-heading"><h2 id="recoveryTitle">Recuperar contraseña</h2><button type="button" id="closeRecovery" aria-label="Cerrar">×</button></div>
+                <p id="recoveryDescription">Las instrucciones se enviarán al correo autorizado de soporte.</p>
+                <label id="recoveryLabel" for="recoveryEmail">Usuario de Administración</label>
+                <input id="recoveryEmail" class="form-control" type="email" autocomplete="username">
+                <div id="resetPasswordFields" hidden>
+                    <label for="newPassword">Nueva contraseña</label><input id="newPassword" class="form-control" type="password" autocomplete="new-password" minlength="12">
+                    <label for="confirmPassword">Confirmar contraseña</label><input id="confirmPassword" class="form-control" type="password" autocomplete="new-password">
+                    <p>Al menos 12 caracteres, letras y números.</p>
+                </div>
+                <p id="recoveryStatus" role="status"></p>
+                <button class="btn-gold w-100" id="recoverySubmit" type="submit">Enviar instrucciones</button>
+            </form>
+        </dialog>
         <section id="adminView" class="hidden">
 
             <div class="topbar glass">
@@ -101,6 +119,7 @@
                     <i class="bi bi-graph-up-arrow"></i>
                     Ventas
                 </button>
+                <button class="tab-btn hidden" id="marketingTabButton" onclick="setTab('marketing', this)"><i class="bi bi-stars"></i> Marketing inteligente</button>
                 <button class="tab-btn" id="deliveryTabButton" onclick="openDeliveryTab(this)">
                     <i class="bi bi-truck"></i>
                     Repartidor
@@ -716,6 +735,9 @@
                 </div>
             </section>
 
+            <section id="tabMarketing" class="hidden">
+                <div id="marketingRoot"></div>
+            </section>
             <section id="tabSettings" class="hidden">
                 <div class="content-card glass">
                     <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-4">
@@ -1777,49 +1799,24 @@
             return result;
         }
 
-        async function verifyPanelCredentials(
-            encodedCredentials,
-            role
-        ) {
-            const response = await fetch(
-                `${API_AUTH_URL}/${role}/verificar`,
-                {
-                    method: 'GET',
-
-                    headers: {
-                        Accept:
-                            'application/json',
-
-                        Authorization:
-                            `Basic ${encodedCredentials}`
-                    },
-
-                    cache: 'no-store'
-                }
-            );
-
-            let result;
-
-            try {
-                result = await response.json();
-            } catch {
-                result = {
-                    ok: false,
-                    message:
-                        'La API devolvió una respuesta inválida.'
-                };
-            }
-
-            if (!response.ok || !result.ok) {
-                throw new Error(
-                    result.message ||
-                    'Credenciales incorrectas.'
-                );
-            }
-
-            return result;
+        function loginMessage(message=''){
+            const el=document.getElementById('loginStatus');el.hidden=!message;el.textContent=message;
         }
-
+        async function authRequest(path,options={}){
+            const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),45000);
+            try{
+                let response;
+                try{response=await fetch(API_AUTH_URL+path,{...options,cache:'no-store',signal:controller.signal});}
+                catch(error){throw Object.assign(Error('No pudimos conectar con el servidor. Revisa la conexión de la API e intenta de nuevo.'),{code:'RED'});}
+                let result;
+                try{result=await response.json();}catch{throw Object.assign(Error('El servidor no devolvió una respuesta válida (HTTP '+response.status+').'),{status:response.status});}
+                if(!response.ok||!result.ok)throw Object.assign(Error(result.message||'No se pudo verificar el acceso.'),{status:response.status});
+                return result;
+            }finally{clearTimeout(timer);}
+        }
+        async function verifyPanelCredentials(encodedCredentials,role){
+            return authRequest('/'+role+'/verificar',{headers:{Accept:'application/json',Authorization:'Basic '+encodedCredentials}});
+        }
         function convertDriveUrl(url) {
             if (!url) return "";
 
@@ -1944,6 +1941,7 @@
                 'salesTabButton',
                 isAdmin
             );
+            setElementVisible('marketingTabButton',isAdmin);
 
             setElementVisible(
                 'galleryTabButton',
@@ -2056,8 +2054,9 @@
                     error
                 );
 
-                clearPanelSession();
+                if(error.status===401)clearPanelSession();
                 showLoginView();
+                loginMessage(error.status===401?'Tu sesión terminó. Inicia sesión nuevamente.':error.message);
             }
         }
 
@@ -2072,9 +2071,7 @@
                 .value;
 
             if (!email || !password) {
-                alert(
-                    'Ingresa usuario y contraseña.'
-                );
+                loginMessage('Ingresa usuario y contraseña.');
 
                 return;
             }
@@ -2084,6 +2081,7 @@
                     'loginButton'
                 );
 
+            loginMessage('');
             loginButton.disabled = true;
             loginButton.textContent =
                 'Verificando acceso...';
@@ -2111,6 +2109,7 @@
 
                     detectedRole = 'admin';
                 } catch (adminError) {
+                    if(adminError.status!==401)throw adminError;
                     console.info(
                         'Las credenciales no corresponden al administrador.'
                     );
@@ -2131,10 +2130,7 @@
                 clearPanelSession();
                 showLoginView();
 
-                alert(
-                    authenticationError.message ||
-                    'Usuario o contraseña incorrectos.'
-                );
+                loginMessage(authenticationError.message || 'No se pudo verificar el acceso.');
 
                 loginButton.disabled = false;
                 loginButton.textContent =
@@ -2175,11 +2171,8 @@
                     panelError
                 );
 
-                alert(
-                    `El acceso fue correcto, pero no se pudo cargar el panel: ${panelError.message ||
-                    'Error desconocido'
-                    }`
-                );
+                document.getElementById('adminView').setAttribute('data-load-error','true');
+                alert('El acceso fue correcto, pero no se pudo cargar toda la información. Usa Actualizar.');
             } finally {
                 loginButton.disabled = false;
                 loginButton.textContent =
@@ -2497,7 +2490,9 @@
         }
 
         function setTab(tab, clickedButton) {
+            if(tab==='marketing'&&panelRole!=='admin')return;
             currentTab = tab;
+            setElementVisible('tabMarketing',tab==='marketing');
 
             document
                 .querySelectorAll(".tab-btn")
@@ -2570,6 +2565,11 @@
 
             const mainBtn = document.getElementById("mainActionBtn");
 
+            if(tab==='marketing'){
+                mainBtn.innerHTML='<i class="bi bi-arrow-clockwise"></i> Actualizar marketing';
+                mainBtn.onclick=()=>window.MagnoMarketing?.load();mainBtn.classList.remove("hidden");
+                window.MagnoMarketing?.load();
+            }
             if (tab === "products") {
                 mainBtn.innerHTML = '<i class="bi bi-plus-lg"></i> Nuevo producto';
                 mainBtn.onclick = openProductModal;
@@ -9059,6 +9059,7 @@
             }
         );
     </script>
+    <script src="assets/js/admin-marketing.js?v=1"></script>
     <script src="assets/js/admin-experience.js?v=3"></script>
     <script src="assets/js/admin-experience-modals.js?v=3"></script>
     <script src="assets/js/admin-image-audit.js?v=1"></script>
