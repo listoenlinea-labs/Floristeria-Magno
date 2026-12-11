@@ -12,6 +12,7 @@ router.use(auth);
 router.get('/dashboard',async(req,res,next)=>{
  try{const days=[7,14,30,90].includes(Number(req.query.days))?Number(req.query.days):30;
  const data=await dashboard(days);
+ res.setHeader('Cache-Control','no-store');
  const items=await Producto.findAll({where:{id:data.products.map(p=>p.id)},attributes:['id','nombre'],raw:true});
  data.products=data.products.map(p=>({...p,name:items.find(i=>i.id===p.id)?.nombre||'Producto #'+p.id}));
  res.json({ok:true,data});}catch(e){next(e);}
@@ -24,7 +25,7 @@ router.post('/planes',async(req,res,next)=>{
  let payload;
  if(type==='experiment'){
   payload={title:str(b.title,150),hypothesis:str(b.hypothesis,500),metric:str(b.metric,30),baseline:Number(b.baseline),target:Number(b.target),days:Number(b.days)};
-  if(!payload.title||!payload.hypothesis||!['conversion','abandonment','sales','leads'].includes(payload.metric)||!Number.isFinite(payload.baseline)||!Number.isFinite(payload.target)||payload.baseline<0||payload.target<0||!Number.isInteger(payload.days)||payload.days<1||payload.days>90)return res.status(400).json({ok:false,message:'Completa los datos del experimento.'});
+  if(!payload.title||!payload.hypothesis||!['conversion','abandonment','sales','leads'].includes(payload.metric)||!Number.isFinite(payload.baseline)||!Number.isFinite(payload.target)||payload.baseline<0||payload.target<0||(['conversion','abandonment'].includes(payload.metric)&&(payload.baseline>100||payload.target>100))||!Number.isInteger(payload.days)||payload.days<1||payload.days>90)return res.status(400).json({ok:false,message:'Completa los datos del experimento.'});
  }else if(type==='competitor'){
   const url=str(b.url,500);let parsed;try{parsed=new URL(url);}catch{}
   payload={name:str(b.name,150),product:str(b.product,150),url,price:Number(b.price),ownPrice:Number(b.ownPrice),cost:Number(b.cost),minMargin:Number(b.minMargin),mode:str(b.mode,20)};
