@@ -66,16 +66,53 @@ async function fetchProducts(){
   throw error;
 }
 const css = [
-'.magno-chat{border:0;padding:0;width:min(480px,calc(100vw - 24px));height:min(690px,calc(100dvh - 32px));max-height:calc(100vh - 24px);max-width:none;border-radius:22px;box-shadow:0 22px 80px #15282055;color:#16332b;background:#efeae2;font:14px/1.45 Inter,system-ui,sans-serif;overflow:hidden;margin:auto}',
+'.magno-chat{border:0;padding:0;width:min(480px,calc(100vw - 32px));height:min(690px,calc(100vh - 24px));height:min(690px,calc(100dvh - 24px));max-height:none;max-width:none;border-radius:22px;box-shadow:0 22px 80px #15282055;color:#16332b;background:#efeae2;font:14px/1.45 Inter,system-ui,sans-serif;overflow:hidden;margin:auto}.magno-chat.mc-positioned{position:fixed;inset:auto;margin:0;top:var(--mc-top);left:var(--mc-left);width:var(--mc-width);height:var(--mc-height);transform:none;max-height:none;max-width:none}',
 '.magno-chat::backdrop{background:#101c18a0;backdrop-filter:blur(3px)}',
-'.magno-chat *{box-sizing:border-box}.magno-chat button,.magno-chat input,.magno-chat select{font:inherit}.magno-chat button{cursor:pointer}.magno-chat button:disabled{opacity:.55;cursor:wait}',
-'.mc-shell{height:100%;display:flex;flex-direction:column;min-height:0}.mc-head{background:#075e54;color:white;padding:14px 16px;display:flex;gap:12px;align-items:center;flex:none}.mc-avatar{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;position:relative;overflow:hidden;background:#fffdfb;border:1px solid #d5e9de;border-radius:50%;color:#075e54;font-size:23px;box-shadow:0 1px 5px #002e2526}.mc-avatar img{position:absolute;inset:0;width:100%;height:100%;padding:3px;object-fit:contain;background:#fffdfb;border-radius:50%}.mc-avatar img[hidden]{display:none}.mc-head strong{display:block;font-size:16px}.mc-head small{display:block;color:#d0f1e5;font-size:12px}.mc-close{margin-left:auto;border:1px solid #ffffff55;border-radius:10px;background:transparent;color:#fff;width:38px;height:38px;font-size:22px!important}',
-'.mc-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 12px;display:flex;flex-direction:column;gap:10px;background-color:#efeae2;background-image:radial-gradient(#bdb4a330 1px,transparent 1px);background-size:18px 18px}',
+'.magno-chat *{box-sizing:border-box}.magno-chat button,.magno-chat input,.magno-chat select,.magno-chat textarea{font:inherit}.magno-chat button{cursor:pointer}.magno-chat button:disabled{opacity:.55;cursor:wait}',
+'.mc-shell{height:100%;display:flex;flex-direction:column;min-height:0}.mc-head{background:#075e54;color:white;padding:14px 16px;display:flex;gap:12px;align-items:center;flex:none}.mc-avatar{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;position:relative;overflow:hidden;background:#fffdfb;border:1px solid #d5e9de;border-radius:50%;color:#075e54;font-size:23px;box-shadow:0 1px 5px #002e2526}.mc-avatar img{position:absolute;inset:0;width:100%;height:100%;padding:3px;object-fit:contain;background:#fffdfb;border-radius:50%}.mc-avatar img[hidden]{display:none}.mc-head strong{display:block;font-size:16px}.mc-head small{display:block;color:#d0f1e5;font-size:12px}.mc-close{flex:none;margin-left:auto;border:1px solid #ffffff55;border-radius:10px;background:transparent;color:#fff;width:38px;height:38px;font-size:22px!important}',
+'.mc-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 12px;display:flex;flex-direction:column;gap:10px;background-color:#efeae2;background-image:radial-gradient(#bdb4a330 1px,transparent 1px);background-size:18px 18px}.mc-log>*{flex-shrink:0}',
 '.mc-bubble{max-width:90%;padding:10px 12px;background:#fff;border-radius:4px 14px 14px 14px;box-shadow:0 1px 3px #0001;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}.mc-user{background:#dcf8c6;align-self:flex-end;border-radius:14px 4px 14px 14px}.mc-time{display:block;text-align:right;font-size:10px;color:#6c7975;margin-top:4px}',
 '.mc-actions{display:flex;flex-wrap:wrap;gap:7px;align-self:flex-start}.mc-actions button,.mc-product button{border:1px solid #a9d7c6;border-radius:12px;background:#fff;color:#07634f;font-weight:650;padding:8px 12px;min-height:38px}.mc-actions button:hover,.mc-product button:hover{background:#dcf8e6}',
-'.mc-product{display:flex;gap:10px;background:#fff;border-radius:13px;padding:9px;align-items:center;max-width:100%}.mc-product img{width:78px;height:78px;object-fit:cover;background:#f9e7eb;border-radius:9px;flex:none}.mc-product div{min-width:0;flex:1}.mc-product strong,.mc-product span{display:block;overflow-wrap:anywhere}.mc-product button{padding:6px 9px;margin-top:5px}.mc-footer{padding:9px 12px max(9px,env(safe-area-inset-bottom));display:flex;gap:8px;background:#f0f2f0;align-items:center;flex:none}.mc-footer input{min-width:0;flex:1;border:1px solid #d5dfda;border-radius:24px;padding:12px 14px;background:white;font-size:16px}.mc-send{width:44px;height:44px;border:0;border-radius:50%;background:#00856a;color:white;font-size:20px!important;flex:none}.mc-note{background:#f0f2f0;text-align:center;padding:4px 8px 8px;color:#586a63;font-size:11px}.mc-date{border:1px solid #a9d7c6;background:#fff;border-radius:10px;padding:9px;font-size:16px!important;max-width:100%}',
-'@media(max-width:480px){.magno-chat{width:calc(100vw - 16px);height:min(690px,calc(100dvh - 20px));border-radius:17px}.mc-log{padding:12px 10px}.mc-head{padding:11px 12px}}'
+'.mc-product{display:flex;gap:10px;background:#fff;border-radius:13px;padding:9px;align-items:center;max-width:100%}.mc-product img{width:78px;height:78px;object-fit:cover;background:#f9e7eb;border-radius:9px;flex:none}.mc-product div{min-width:0;flex:1}.mc-product strong,.mc-product span{display:block;overflow-wrap:anywhere}.mc-product button{padding:6px 9px;margin-top:5px}.mc-footer{padding:8px 10px;display:flex;gap:8px;background:#f0f2f0;align-items:flex-end;flex:none;border-top:1px solid #e2e7e3}.mc-footer textarea{min-width:0;flex:1;width:100%;height:44px;min-height:44px;max-height:100px;border:1px solid #d5dfda;border-radius:22px;padding:10px 14px;background:white;color:#16332b;font:16px/22px Inter,system-ui,sans-serif;resize:none;overflow-y:auto;outline:none;box-shadow:none;caret-color:#00856a}.mc-footer textarea:focus{border-color:#83b8a7;box-shadow:0 0 0 1px #83b8a7}.mc-footer textarea::placeholder{color:#788680}.mc-send{width:44px;height:44px;border:0;border-radius:50%;background:#00856a;color:white;flex:none;display:grid;place-items:center;padding:0}.mc-send svg{width:21px;height:21px}.mc-send:disabled{opacity:.45;cursor:default}.mc-note{flex:none;background:#f0f2f0;text-align:center;padding:2px 8px max(8px,env(safe-area-inset-bottom));color:#586a63;font-size:11px}.mc-compact .mc-note{display:none}.mc-compact .mc-footer{padding-bottom:8px}.mc-compact .mc-head{padding:8px 12px}.mc-compact .mc-log{padding:8px 10px}.mc-date{border:1px solid #a9d7c6;background:#fff;border-radius:10px;padding:9px;font-size:16px!important;max-width:100%}',
+'@media(max-width:480px){.magno-chat{border-radius:20px}.mc-log{padding:12px 10px}.mc-head{padding:11px 12px}}'
 ].join('\n');
+// Center in the actual visible viewport, including keyboard/panning on iOS.
+export function chatViewportRect(width,height,left=0,top=0){
+  const compact=height<500;
+  const w=Math.max(1,Math.min(480,width-32));
+  const h=Math.max(1,Math.min(690,height-(compact?12:24)));
+  return {width:w,height:h,left:left+(width-w)/2,top:top+(height-h)/2,compact};
+}
+function bindChatViewport(dialog,log){
+  const viewport=window.visualViewport;
+  let frame=null,stopped=false;
+  function update(){
+    frame=null;
+    if(stopped||!dialog.open)return;
+    const atBottom=log.scrollHeight-log.clientHeight-log.scrollTop<48;
+    const rect=chatViewportRect(viewport?.width||window.innerWidth,viewport?.height||window.innerHeight,viewport?.offsetLeft||0,viewport?.offsetTop||0);
+    for(const key of ['width','height','left','top'])dialog.style.setProperty('--mc-'+key,rect[key]+'px');
+    dialog.classList.add('mc-positioned');
+    dialog.classList.toggle('mc-compact',rect.compact);
+    if(atBottom)log.scrollTop=log.scrollHeight;
+  }
+  function schedule(){
+    if(!stopped&&frame===null)frame=window.requestAnimationFrame(update);
+  }
+  viewport?.addEventListener('resize',schedule);
+  viewport?.addEventListener('scroll',schedule);
+  window.addEventListener('resize',schedule);
+  update();
+  return ()=>{
+    stopped=true;
+    if(frame!==null)window.cancelAnimationFrame(frame);
+    viewport?.removeEventListener('resize',schedule);
+    viewport?.removeEventListener('scroll',schedule);
+    window.removeEventListener('resize',schedule);
+    dialog.classList.remove('mc-positioned','mc-compact');
+    for(const key of ['width','height','left','top'])dialog.style.removeProperty('--mc-'+key);
+  };
+}
 function node(tag, cls, value){const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n;}
 function safeImages(p){
   const raw=[p.imagenUrl,...(Array.isArray(p.imagenes)?p.imagenes.map(i=>i?.imagenUrl):[])];
@@ -98,18 +135,28 @@ export function createAssistant(host, trigger){
   avatar.append(avatarLogo);
   avatarLogo.src=new URL('assets/img/icon/logo_lpb.png',rootUrl).href;
   title.append(node('strong','','Asistente Magno'),node('small','','● Asistente automático · 24/7'));
-  const close=node('button','mc-close','×');close.type='button';close.setAttribute('aria-label','Cerrar conversación');
+  const close=node('button','mc-close','×');close.type='button';close.autofocus=true;close.setAttribute('aria-label','Cerrar conversación');
   head.append(avatar,title,close);
   const log=node('div','mc-log');log.setAttribute('role','log');log.setAttribute('aria-live','polite');
-  const form=node('form','mc-footer'),input=node('input');input.placeholder='Escribe un mensaje…';input.maxLength=240;input.setAttribute('aria-label','Mensaje');
-  const send=node('button','mc-send','➤');send.type='submit';send.setAttribute('aria-label','Enviar mensaje');form.append(input,send);
-  shell.append(head,log,form,node('div','mc-note','Nunca compartas datos bancarios en el chat.'));dialog.append(shell);
+  const form=node('form','mc-footer'),input=node('textarea');input.placeholder='Escribe un mensaje…';input.maxLength=240;input.rows=1;input.setAttribute('aria-label','Mensaje');input.setAttribute('enterkeyhint','send');input.setAttribute('autocomplete','off');
+  const send=node('button','mc-send');send.type='submit';send.setAttribute('aria-label','Enviar mensaje');send.disabled=true;
+  send.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 3.5 21 12 3.4 20.5 6 13l9-1-9-1-2.6-7.5Z"/></svg>';
+  form.append(input,send);
+  const note=node('div','mc-note','Nunca compartas datos bancarios en el chat.');note.id='magnoChatSafetyNote';input.setAttribute('aria-describedby',note.id);
+  shell.append(head,log,form,note);dialog.append(shell);
   let criteria={}, state='search', selected=null, qty=1, generation=0, busy=false, currentStep=0, greeted=false, previousOverflow='';
+  let stopViewport=null,locked=false;
   const scroll=()=>{log.scrollTop=log.scrollHeight;};
+  function syncComposer(){
+    const atBottom=log.scrollHeight-log.clientHeight-log.scrollTop<48;
+    input.style.height='44px';input.style.height=Math.min(100,Math.max(44,input.scrollHeight+2))+'px';
+    send.disabled=busy||!input.value.trim();
+    if(atBottom)scroll();
+  }
   function bubble(value,user=false){const b=node('div','mc-bubble'+(user?' mc-user':''),value);b.append(node('small','mc-time',new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})));log.append(b);scroll();}
   function clearActions(){log.querySelectorAll('.mc-actions,.mc-product').forEach(el=>{el.querySelectorAll('button,input').forEach(b=>b.disabled=true);});}
   function choices(entries){const row=node('div','mc-actions');for(const [label,action] of entries){const b=node('button','',label);b.type='button';b.addEventListener('click',()=>{if(busy)return;clearActions();Promise.resolve(action()).catch(()=>{bubble('No pudimos completar esta acción. Intenta nuevamente.');home();});});row.append(b);}log.append(row);scroll();return row;}
-  function setBusy(value){busy=value;input.disabled=value;send.disabled=value;}
+  function setBusy(value){busy=value;syncComposer();} // keep keyboard and draft available while the bot responds
   function home(){state='search';criteria={};selected=null;bubble('¿Qué flores estás buscando? Cuéntame la ocasión, el tipo de flor o tu presupuesto.');choices([['Algo romántico',()=>handle('Algo romántico')],['Cumpleaños',()=>handle('Cumpleaños')],['Hasta $500',()=>handle('Hasta $500')],['Ver catálogo',()=>handle('Ver catálogo')],['Mi carrito',()=>cartSummary()]]);}
   async function recommend(){
     const request=++generation;setBusy(true);clearActions();bubble('Estoy consultando los arreglos disponibles…');
@@ -208,8 +255,22 @@ export function createAssistant(host, trigger){
     if(JSON.stringify(updated)===JSON.stringify(criteria)&&!/(catalogo|arreglos|flores|opciones|mostrar|ver|buscar|recomienda)/.test(q)){bubble('Puedo ayudarte con el catálogo, el presupuesto, la ocasión y tu pedido. Por ejemplo: “rosas rojas hasta $800”.');choices([['Ver catálogo',()=>handle('Ver catálogo')],['Mi carrito',cartSummary],['Nueva búsqueda',home]]);return;}
     criteria=updated;state='search';await recommend();
   }
-  form.addEventListener('submit',event=>{event.preventDefault();const value=input.value.trim();if(!value||busy)return;input.value='';handle(value).catch(()=>{setBusy(false);bubble('Ocurrió un problema. Intenta nuevamente.');});});
+  input.addEventListener('input',syncComposer);
+  input.addEventListener('focus',scroll);
+  input.addEventListener('keydown',event=>{
+    if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing&&event.keyCode!==229){
+      event.preventDefault();if(!send.disabled)form.requestSubmit();
+    }
+  });
+  // Do not move focus from the composer when tapping Send.
+  send.addEventListener('pointerdown',event=>{if(dialog.getRootNode().activeElement===input)event.preventDefault();});
+  form.addEventListener('submit',event=>{event.preventDefault();const value=input.value.trim();if(!value||busy)return;input.value='';syncComposer();handle(value).catch(()=>{setBusy(false);bubble('Ocurrió un problema. Intenta nuevamente.');});});
   close.addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('close',()=>{document.body.style.overflow=previousOverflow;trigger.setAttribute('aria-expanded','false');trigger.focus();});
-  return {open(checkout=false){if(!dialog.open){previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.showModal();trigger.setAttribute('aria-expanded','true');}if(!greeted){greeted=true;bubble('¡Hola! Soy el asistente virtual de Floristería Magno. 🌷');if(!checkout)home();}if(checkout)goCheckout();scroll();},destroy(){if(dialog.open)dialog.close();generation++;dialog.remove();style.remove();}};
+  function restoreViewport(){
+    stopViewport?.();stopViewport=null;
+    if(locked){document.body.style.overflow=previousOverflow;locked=false;}
+    trigger.setAttribute('aria-expanded','false');
+  }
+  dialog.addEventListener('close',()=>{if(dialog.open)return;restoreViewport();if(trigger.isConnected)trigger.focus({preventScroll:true});});
+  return {open(checkout=false){if(!dialog.open){if(locked)restoreViewport();previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';locked=true;try{dialog.showModal();stopViewport=bindChatViewport(dialog,log);trigger.setAttribute('aria-expanded','true');syncComposer();}catch(error){if(dialog.open)dialog.close();restoreViewport();throw error;}}if(!greeted){greeted=true;bubble('¡Hola! Soy el asistente virtual de Floristería Magno. 🌷');if(!checkout)home();}if(checkout)goCheckout();scroll();},destroy(){if(dialog.open)dialog.close();restoreViewport();generation++;dialog.remove();style.remove();}};
 }
