@@ -730,7 +730,7 @@
         throw Object.assign(new Error('Ningún producto válido en la respuesta'), { code: 'DATOS' });
       if (items.length !== result.data.length)
         console.warn('[Magno catálogo] Productos omitidos por datos inválidos:', result.data.length - items.length);
-      return { items, partial: items.length !== result.data.length };
+      return { items, partial: items.length !== result.data.length, galleryAvailable: result.galeriaDisponible !== false };
     }
 
     function showCatalogState(title, description) {
@@ -803,18 +803,23 @@
       const cached = readCatalogCache();
       try {
         if (cached && cached.length) {
-          renderCatalogProducts(cached);
-          catalogNotice('Mostrando el catálogo guardado. Confirmando precios y disponibilidad…');
+          try {
+            renderCatalogProducts(cached);
+            catalogNotice('Mostrando el catálogo guardado. Confirmando precios y disponibilidad…');
+          } catch (error) {
+            console.warn('[Magno catálogo] Respaldo no presentable:', error);
+            showCatalogState('Cargando nuestros arreglos…', 'Estamos consultando los productos disponibles.');
+          }
         } else {
           showCatalogState('Cargando nuestros arreglos…', 'Estamos consultando los productos disponibles.');
           catalogNotice('');
         }
-        const {items, partial} = await fetchCatalog();
+        const {items, partial, galleryAvailable} = await fetchCatalog();
         // Distinguir problemas de presentación de errores de conexión.
         catalogLive = true;
         try { renderCatalogProducts(items); }
         catch (error) { throw Object.assign(new Error('No se pudo presentar el catálogo'), { code: 'VISTA', cause: error }); }
-        if (!partial) writeCatalogCache(items);
+        if (!partial && galleryAvailable) writeCatalogCache(items);
         catalogNotice(partial ? 'Algunos arreglos no están disponibles temporalmente. Puedes consultar los demás.' : '');
       } catch (error) {
         catalogLive = false;
