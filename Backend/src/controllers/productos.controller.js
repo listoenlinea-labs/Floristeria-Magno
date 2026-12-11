@@ -337,23 +337,37 @@ async function listarProductos(
             };
         }
 
-        const productos =
-            await Producto.findAll({
-                where,
-                attributes,
-                include:
-                    buildImageInclude(),
-
-                order: [
-                    ['orden', 'ASC'],
-                    ['id', 'ASC']
-                ]
+        const options = {
+            where,
+            attributes,
+            order: [['orden', 'ASC'], ['id', 'ASC']]
+        };
+        let productos;
+        let galeriaDisponible = true;
+        try {
+            productos = await Producto.findAll({
+                ...options,
+                include: buildImageInclude()
             });
+        } catch (error) {
+            // La galería secundaria no debe impedir la lectura de productos.
+            // El administrador conserva el error original para poder corregirlo.
+            if (req.allowInactive === true) throw error;
+            console.warn('[Magno catálogo] Consulta con galería fallida:', error.name, error.original?.code || error.message);
+            productos = await Producto.findAll(options);
+            galeriaDisponible = false;
+        }
+        const data = productos.map(record => {
+            const item = normalizeImagesInRecord(record);
+            if (!galeriaDisponible) item.imagenes = [];
+            return item;
+        });
 
         res.status(200).json({
             ok: true,
             total: productos.length,
-            data: productos.map(normalizeImagesInRecord)
+            data,
+            galeriaDisponible
         });
     } catch (error) {
         next(error);
