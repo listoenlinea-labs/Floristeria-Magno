@@ -157,6 +157,9 @@ async function startServer() {
 
         // Únicamente crea la tabla de opciones nuevas; no altera tablas existentes.
         await require('./models/ConfiguracionTienda').sync();
+        await require('./models/AdminAccess').sync();
+        await require('./models/MarketingEvent').sync();
+        await require('./models/MarketingPlan').sync();
 
         console.log(
             '✅ Conexión con MySQL establecida correctamente.'
