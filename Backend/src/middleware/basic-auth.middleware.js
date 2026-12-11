@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const {currentHash}=require('../services/admin-access.service');
 
 async function basicAuth(req, res, next) {
     const authorizationHeader = req.headers.authorization;
@@ -29,9 +30,7 @@ async function basicAuth(req, res, next) {
          *
          * $2b$12$...
          */
-        const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH
-            ?.trim()
-            .replace(/\\\$/g, '$');
+        const adminPasswordHash = await currentHash();
 
         if (!adminEmail) {
             throw new Error(
@@ -97,15 +96,7 @@ async function basicAuth(req, res, next) {
             error.message
         );
 
-        res.setHeader(
-            'WWW-Authenticate',
-            'Basic realm="ListoEnLinea API", charset="UTF-8"'
-        );
-
-        return res.status(401).json({
-            ok: false,
-            message: 'Credenciales inválidas'
-        });
+        return res.status(503).json({ok:false,message:'No se pudo verificar el acceso. Intenta más tarde.'});
     }
 }
 
