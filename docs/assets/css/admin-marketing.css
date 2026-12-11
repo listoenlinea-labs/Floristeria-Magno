@@ -28,3 +28,106 @@
 .marketing-chart{height:245px;position:relative}.marketing-chart canvas{max-width:100%}
 .marketing-insight{padding:14px;background:#f9f2f5;border-radius:12px;margin-top:12px}
 @media(max-width:480px){.marketing-card{padding:15px}.marketing-two{gap:8px}.marketing-kpi{padding:12px}}
+
+/* Login: same proportions and handwriting as the residential reference. */
+body.page-admin:has(#loginView:not(.hidden)){background:radial-gradient(ellipse at 12% 12%,#fce5ec,transparent 45%),radial-gradient(ellipse at 95% 90%,#f2e8e8,transparent 43%),#faf8f7;min-height:100vh}
+body.page-admin:has(#loginView:not(.hidden)) .admin-shell{width:100%;max-width:none;min-height:100vh;display:grid;place-items:center;padding:24px}
+.page-admin #loginView.magno-login-page{display:grid;grid-template-columns:1fr 1fr;width:min(1050px,100%);min-height:650px;margin:0;border:1px solid #ebdce0;border-radius:28px;overflow:hidden;background:white;box-shadow:0 18px 50px #9b597313}
+.page-admin #loginView.hidden{display:none!important}
+.magno-login-showcase{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-height:650px;padding:34px;background:linear-gradient(145deg,#fff3f5,#f7dbe4 65%,#f5e8e6)}
+.magno-login-brand{position:relative;z-index:2;display:flex;align-items:center;gap:13px}
+.magno-login-brand img{width:76px;height:76px;flex:none;object-fit:contain;padding:3px;background:white;border:1px solid #e3bccb;border-radius:16px;box-shadow:0 4px 12px #95557018}
+.magno-login-brand strong{display:block;font:600 25px/1.12 Georgia,serif;color:#85465e;letter-spacing:-.3px}
+.magno-login-brand span{display:block;font:750 10px/1.2 system-ui,sans-serif;text-transform:uppercase;letter-spacing:2px;color:#965c70;margin-top:5px}
+.magno-login-showcase-copy{position:relative;z-index:1;margin:34px 0 auto;max-width:400px}
+.magno-login-showcase-copy h1{font:400 clamp(34px,4vw,48px)/1.12 Georgia,serif;letter-spacing:-1px;color:#65424e}
+.magno-login-showcase-copy em{color:#a85471}.magno-login-showcase-copy p{font-size:15px;line-height:1.6;color:#805e69}
+.magno-floral-art{position:absolute;bottom:30px;left:0;width:100%;height:auto;max-height:280px;pointer-events:none}
+.magno-flower,.magno-flower-two{transform-box:fill-box;transform-origin:center bottom}
+.magno-login-form-section{min-width:0;display:grid;place-items:center;padding:36px 45px;background:linear-gradient(155deg,#fffbfc,#fff 40%)}
+.magno-login-inner{width:min(100%,410px);min-width:0;margin:auto}
+.magno-login-heading{text-align:center;margin-bottom:24px}
+.magno-welcome{display:grid;place-items:center;margin:0 auto 13px;color:#ad5976;pointer-events:none}
+.magno-signature{display:block;width:min(92%,330px);height:auto;overflow:visible}
+.magno-login-heading h2{font:400 clamp(27px,3vw,36px)/1.16 Georgia,serif;letter-spacing:-.6px;color:#46363e;margin:0 0 10px}
+.magno-login-heading p{font:14px/1.5 system-ui,sans-serif;color:#81727a;margin:0}
+.magno-login-group{margin-bottom:16px}
+.magno-login-group>label{display:block;margin:0 0 7px;font:700 12px/1.4 system-ui,sans-serif;color:#655a60}
+.page-admin #loginView #loginUser,.page-admin #loginView #loginPass{min-height:51px;padding:12px 12px 12px 44px!important;background:#fcf8fa;border:1px solid #e5d6dd;border-radius:13px!important;font:16px/1.4 system-ui,sans-serif;color:#46363e;box-shadow:none}
+.page-admin #loginView #loginPass{padding-right:56px!important}
+.page-admin #loginView input::placeholder{color:#9b919a}
+.page-admin #loginView #loginUser:focus,.page-admin #loginView #loginPass:focus{border-color:#d297ad;box-shadow:0 0 0 3px #f3dce659;outline:none}
+.page-admin #loginView input:-webkit-autofill{-webkit-text-fill-color:#46363e;-webkit-box-shadow:0 0 0 1000px #fcf8fa inset;caret-color:#46363e}
+.magno-login-icon{position:absolute;top:50%;left:15px;transform:translateY(-50%);font-size:18px;color:#af6d85;pointer-events:none}
+.page-admin #loginView #toggleLoginPassword{color:#af6d85}
+.magno-login-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 18px;font:12px/1.4 system-ui,sans-serif}
+.magno-login-meta label{display:flex;align-items:center;gap:7px;color:#6e6570;margin:0;font-weight:400}
+.magno-login-meta input{width:16px;height:16px;margin:0;accent-color:#a85471}
+.magno-login-meta .magno-forgot{margin:0;padding:4px 0;text-decoration:none;color:#963d5b;font-size:12px;font-weight:700}
+.page-admin #loginView .magno-login-submit{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 18px;background:linear-gradient(125deg,#bd7790,#994763);color:white;border:0;border-radius:10px;font:700 14px/1.2 system-ui,sans-serif;box-shadow:0 8px 20px #ad597624}
+.magno-login-submit span:last-child{font-size:25px;font-weight:400}
+.magno-login-help{text-align:center;margin-top:19px;padding-top:17px;border-top:1px solid #eee3e7;font-size:12px;color:#81727a}
+.magno-login-help a{color:#963d5b;font-weight:700}
+.magno-login-security,.magno-login-credit{text-align:center;font-size:11px;margin:20px 0 0;color:#81727a}
+.magno-login-security span{color:#29936c}.magno-login-credit{margin-top:10px}.magno-login-credit strong{color:#963d5b}
+.magno-login-status{margin:10px 0 0}
+@media(prefers-reduced-motion:no-preference){
+ .magno-signature path{stroke-dasharray:100 100;animation:magno-write .35s ease-out both}
+ .magno-signature path:nth-child(1){animation-duration:.6s}
+ .magno-signature path:nth-child(2){animation-delay:0.55s}
+ .magno-signature path:nth-child(3){animation-delay:0.83s}
+ .magno-signature path:nth-child(4){animation-delay:1.11s}
+ .magno-signature path:nth-child(5){animation-delay:1.39s}
+ .magno-signature path:nth-child(6){animation-delay:1.67s}
+ .magno-signature path:nth-child(7){animation-delay:1.95s}
+ .magno-signature path:nth-child(8){animation-delay:2.23s}
+ .magno-signature path:nth-child(9){animation-delay:2.51s}
+ .magno-signature path:nth-child(10){animation-delay:2.79s}
+ .magno-flower{animation:magno-sway 5s ease-in-out infinite}.magno-flower-two{animation:magno-sway 6s ease-in-out -2s infinite}.magno-sun{animation:magno-drift 8s ease-in-out infinite}
+}
+@keyframes magno-write{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes magno-sway{0%,100%{rotate:-1deg}50%{rotate:2deg}}
+@keyframes magno-drift{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@media(max-width:900px){
+ body.page-admin:has(#loginView:not(.hidden)){background:#fff}
+ body.page-admin:has(#loginView:not(.hidden)) .admin-shell{display:block;padding:0;min-height:100svh}
+ .page-admin #loginView.magno-login-page{display:block;width:100%;min-height:100svh;border:0;border-radius:0;box-shadow:none;overflow:visible}
+ .magno-login-showcase{min-height:0;height:clamp(142px,21svh,180px);padding:18px 20px;justify-content:center;align-items:center}
+ .magno-login-brand{max-width:100%;gap:10px;background:#fff9fbe0;padding:9px 12px;border-radius:15px}
+ .magno-login-brand img{width:62px;height:62px;border-radius:13px}
+ .magno-login-brand strong{font-size:clamp(17px,4.8vw,24px)}
+ .magno-login-brand span{font-size:9px;letter-spacing:1.4px}
+ .magno-login-showcase-copy{display:none}
+ .magno-floral-art{bottom:-28px;max-height:220px;opacity:.75}
+ .magno-login-form-section{display:block;padding:22px 20px calc(26px + env(safe-area-inset-bottom,0px))}
+ .magno-login-heading{margin-bottom:23px}.magno-login-heading h2{font-size:clamp(26px,6.6vw,34px)}.magno-signature{width:min(87%,290px)}
+}
+@media(max-width:900px) and (max-height:650px){.magno-login-showcase{height:120px}.magno-login-form-section{padding-top:15px}.magno-signature{width:min(75%,230px)}}
+@media(prefers-reduced-motion:reduce){.magno-flower,.magno-flower-two,.magno-sun,.magno-signature path{animation:none!important;stroke-dasharray:none;stroke-dashoffset:0}}
+/* Compact dashboard: cards follow content instead of a forced height. */
+#marketingRoot{gap:14px}
+#marketingRoot .marketing-card{padding:16px;border-radius:16px}
+#marketingRoot .marketing-card h2{font-size:1.1rem;margin-bottom:8px}
+#marketingRoot .marketing-kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#marketingRoot .marketing-kpi{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-height:0;height:auto;padding:10px 12px;gap:4px;border-radius:12px;line-height:1.2}
+#marketingRoot .marketing-kpi strong{font-size:clamp(1.12rem,3.5vw,1.7rem);font-variant-numeric:tabular-nums}
+#marketingRoot .marketing-kpi span{font-size:12px}
+#marketingRoot .marketing-kpi small{font-size:11px;color:#426d55;line-height:1.25}
+#marketingRoot .marketing-kpi:nth-child(5){background:#e5f3eb}
+#marketingRoot .marketing-kpi:nth-child(6){background:#f7e7ee}
+#marketingRoot .marketing-kpi:nth-child(7){background:#e9effb}
+#marketingRoot .marketing-kpi:nth-child(8){background:#f4ecdf}
+.marketing-series{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.marketing-series button{min-width:0;border:1px solid #e3dce1;border-radius:10px;background:white;padding:8px 4px;font:600 12px/1.25 system-ui,sans-serif;color:#665963;cursor:pointer}
+.marketing-series button[aria-pressed=true]{background:#f8edf2;border-color:#c58da4;color:#963d5b}
+.marketing-series button:focus-visible{outline:2px solid #963d5b;outline-offset:2px}
+.marketing-selected{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}
+.marketing-selected select{min-width:0;max-width:60%;border:1px solid #e5dbe0;border-radius:9px;padding:8px;background:white;font-size:14px}
+.marketing-day-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.marketing-day-stats div{border-left:3px solid #bc7890;padding:3px 7px;min-width:0}
+.marketing-day-stats span{display:block;font-size:11px;color:#696168}
+.marketing-day-stats strong{font-size:1rem;font-variant-numeric:tabular-nums}
+.marketing-date-scrubber{width:100%;accent-color:#963d5b;margin:7px 0 4px;touch-action:pan-y}
+#marketingRoot .marketing-chart{height:220px;min-height:0}
+.marketing-detail-note{margin:5px 0 0;font-size:11px;color:#756a70}
+@media(max-width:720px){#marketingRoot .marketing-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#marketingRoot .marketing-card{padding:12px}.marketing-series{grid-template-columns:repeat(2,minmax(0,1fr))}#marketingRoot .marketing-chart{height:210px}}
