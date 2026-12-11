@@ -351,7 +351,7 @@
               <i class="bi bi-chevron-left"></i>
             </button>
 
-            <img id="productLightboxImage" src="" alt="" decoding="async" fetchpriority="high" onerror="this.onerror=null;this.src='assets/img/icon/logo_lpb.png';">
+            <img id="productLightboxImage" src="" alt="" decoding="async" fetchpriority="high" onerror="magnoLocalImageFallback(this)">
 
             <button type="button" class="product-lightbox-arrow product-lightbox-next" id="productLightboxNext"
               aria-label="Siguiente imagen">
@@ -583,6 +583,18 @@
 
     // Si una portada heredada ya no existe, probar las demás fotos del mismo
     // arreglo antes de mostrar el logo local. Nunca usar una URL externa aleatoria.
+    const MAGNO_IMAGE_FALLBACK = 'assets/img/icon/logo_lpb.png';
+    const MAGNO_IMAGE_LAST_RESORT = 'data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#f8e8ea"/><text x="200" y="200" text-anchor="middle" fill="#74535a" font-size="18">Foto no disponible</text></svg>'
+    );
+
+    function magnoLocalImageFallback(image) {
+      const src = image.getAttribute('src');
+      if (src === MAGNO_IMAGE_LAST_RESORT) return;
+      image.removeAttribute('srcset');
+      image.src = src === MAGNO_IMAGE_FALLBACK ? MAGNO_IMAGE_LAST_RESORT : MAGNO_IMAGE_FALLBACK;
+    }
+
     function magnoTryProductImage(image) {
       let alternatives = [];
       try {
@@ -597,11 +609,16 @@
       const candidate = alternatives.find(url => url && !tried.includes(url));
       if (candidate) {
         image.dataset.triedUrls = JSON.stringify(tried);
-        image.src = candidate;
+        const gallery = image.closest(".product-gallery");
+        const index = alternatives.indexOf(candidate);
+        if (gallery && index >= 0 && alternatives.length > 1) {
+          showProductGalleryImage(gallery, index, true);
+        } else {
+          image.src = candidate;
+        }
         return;
       }
-      image.onerror = null;
-      image.src = 'assets/img/icon/logo_lpb.png';
+      magnoLocalImageFallback(image);
       image.alt = 'Fotografía no disponible temporalmente: Floristería Magno';
     }
 
@@ -668,33 +685,114 @@
       }
     }
 
+    const CATALOG_CACHE_KEY = 'magno:catalog:v1:' + API_BASE_URL;
+    const CATALOG_MAX_AGE = 24 * 60 * 60 * 1000;
+    let catalogLoading = false;
+    let catalogLive = false;
+    const catalogStatus = document.createElement('div');
+    catalogStatus.className = 'text-center small my-3';
+    catalogStatus.setAttribute('role', 'status');
+    catalogStatus.hidden = true;
+    document.getElementById('productGrid').before(catalogStatus);
+
+    function catalogNotice(message, retry = false) {
+      catalogStatus.hidden = !message;
+      catalogStatus.textContent = message;
+      if (retry) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn-soft btn-sm ms-2';
+        button.textContent = 'Reintentar';
+        button.addEventListener('click', loadCatalogProducts);
+        catalogStatus.appendChild(button);
+      }
+    }
+
+    function validCatalog(items) {
+      return Array.isArray(items) && items.every(item =>
+        item && typeof item === 'object' && item.id != null &&
+        String(item.id).trim() && typeof item.nombre === 'string' &&
+        item.precio != null && String(item.precio).trim() &&
+        Number.isFinite(Number(item.precio)) && Number(item.precio) >= 0);
+    }
+
+    function readCatalogCache() {
+      try {
+        const cache = JSON.parse(localStorage.getItem(CATALOG_CACHE_KEY));
+        const age = Date.now() - cache.savedAt;
+        if (age >= 0 && age <= CATALOG_MAX_AGE && validCatalog(cache.items)) return cache.items;
+      } catch (_) {}
+      return null;
+    }
+
+    function writeCatalogCache(items) {
+      try { localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items })); }
+      catch (_) {}
+    }
+
+    async function fetchCatalog() {
+      let lastError;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (attempt) await new Promise(resolve => setTimeout(resolve, attempt * 600));
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 6000);
+        try {
+          const response = await fetch(`${API_BASE_URL}/productos?disponibles=true`, {
+            headers: { Accept: 'application/json' }, cache: 'no-store', signal: controller.signal
+          });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          const result = await response.json();
+          if (!result || !result.ok || !validCatalog(result.data)) throw new Error('Respuesta inválida del catálogo');
+          return result.data;
+        } catch (error) {
+          lastError = error;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+      throw lastError;
+    }
+
     async function loadCatalogProducts() {
+      if (catalogLoading) return;
+      catalogLoading = true;
+      catalogLive = false;
+      const grid = document.getElementById('productGrid');
+      const cached = readCatalogCache();
+      try {
+        if (cached) {
+          renderCatalogProducts(cached);
+          catalogNotice('Mostrando el catálogo guardado. Confirmando precios y disponibilidad…');
+        } else {
+          grid.innerHTML = '<div class="col-12 text-center py-5" role="status">Cargando nuestros arreglos…</div>';
+          catalogNotice('');
+        }
+        const items = await fetchCatalog();
+        catalogLive = true;
+        renderCatalogProducts(items);
+        writeCatalogCache(items);
+        catalogNotice('');
+      } catch (error) {
+        catalogLive = false;
+        console.warn('Error al actualizar el catálogo:', error);
+        if (cached) {
+          renderCatalogProducts(cached);
+          catalogNotice('Catálogo guardado: los precios y la disponibilidad pueden haber cambiado. Actualiza para comprar.', true);
+        } else {
+          grid.innerHTML = '<div class="col-12 text-center py-5"><h3>Estamos actualizando nuestros arreglos</h3><p>Intenta de nuevo en un momento o contáctanos por WhatsApp.</p></div>';
+          catalogNotice('No pudimos conectar con el catálogo.', true);
+        }
+      } finally {
+        catalogLoading = false;
+      }
+    }
+
+    window.addEventListener('online', () => { if (!catalogLive) loadCatalogProducts(); });
+
+    function renderCatalogProducts(items) {
       const grid = document.getElementById(
         "productGrid"
       );
-
-      try {
-        const response = await fetch(
-          `${API_BASE_URL}/productos?disponibles=true`,
-          {
-            headers: {
-              Accept: "application/json"
-            }
-          }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok || !result.ok) {
-          throw new Error(
-            result.message ||
-            "No se pudo cargar el catálogo"
-          );
-        }
-
-        const items = Array.isArray(result.data)
-          ? result.data
-          : [];
 
         if (!items.length) {
           grid.innerHTML = `
@@ -736,7 +834,7 @@
               ? product.imagenes
                 .map(
                   image =>
-                    image.imagenUrl
+                    image?.imagenUrl
                 )
                 .filter(Boolean)
               : (
@@ -747,11 +845,12 @@
                   : []
               );
 
+          const validImages = [...new Set([...images, product.imagenUrl].filter(url => typeof url === "string" && url.trim()))];
           const safeImages =
-            images.length
-              ? images
+            validImages.length
+              ? validImages
               : [
-                "https://placehold.co/900x900?text=Sin+imagen"
+                "assets/img/icon/logo_lpb.png"
               ];
 
           const imageUrl =
@@ -773,7 +872,7 @@
                 >
                     <article
                         class="product-card"
-                        data-product-id="${product.id}"
+                        data-product-id="${escapeHtml(product.id)}"
                         data-product-name="${escapeHtml(product.nombre)}"
                         data-product-price="${Number(product.precio)}"
                     >
@@ -804,7 +903,7 @@
     src="${escapeHtml(imageUrl)}"
     data-gallery-index="0"
     data-product-name="${escapeHtml(product.nombre)}"
-    data-gallery-images='${JSON.stringify(safeImages).replace(/'/g, "&#39;")}'
+    data-gallery-images='${escapeHtml(JSON.stringify(safeImages))}'
     alt="${escapeHtml(product.nombre)}"
     loading="${productIndex < 2 ? 'eager' : 'lazy'}"
     title="Haz clic para ampliar"
@@ -879,7 +978,7 @@
                       galleryImage
                     )}"
                                         alt="" loading="lazy" decoding="async"
-                                        onerror="this.onerror=null;this.src='assets/img/icon/logo_lpb.png';"
+                                        onerror="magnoLocalImageFallback(this)"
                                     >
                                 </button>
                             `
@@ -911,9 +1010,9 @@
 
                                 <button
                                     type="button"
-                                    class="btn btn-luxury btn-sm add-to-cart"
+                                    class="btn btn-luxury btn-sm add-to-cart" ${catalogLive ? "" : "disabled"}
                                 >
-                                    Agregar
+                                    ${catalogLive ? "Agregar" : "Por confirmar"}
                                 </button>
                             </div>
                         </div>
@@ -923,26 +1022,12 @@
         }).join("");
 
         applyCatalogControls();
-      } catch (error) {
-        console.error(
-          "Error al cargar el catálogo:",
-          error
-        );
-
-        grid.innerHTML = `
-            <div class="col-12 text-center py-5">
-                <h3>No se pudo cargar el catálogo</h3>
-                <p>
-                    ${escapeHtml(error.message)}
-                </p>
-            </div>
-        `;
-      }
     }
 
     function showProductGalleryImage(
       gallery,
-      index
+      index,
+      recovering = false
     ) {
       if (!gallery) {
         return;
@@ -997,8 +1082,9 @@
         return;
       }
 
-      mainImage.src =
-        imageUrl;
+      if (!recovering) delete mainImage.dataset.triedUrls;
+      mainImage.alt = mainImage.dataset.productName || "Arreglo floral";
+      mainImage.src = imageUrl;
 
       mainImage.dataset.galleryIndex =
         String(normalizedIndex);
@@ -1313,7 +1399,8 @@
                     >
                         <img
                             src="${escapeHtml(imageUrl)}"
-                            alt=""
+                            alt="" loading="lazy" decoding="async"
+                            onerror="magnoLocalImageFallback(this)"
                         >
                     </button>
                 `
@@ -1910,7 +1997,7 @@
           ".add-to-cart"
         );
 
-        if (!button) {
+        if (!button || !catalogLive) {
           return;
         }
 
