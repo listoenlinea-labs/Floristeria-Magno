@@ -23,3 +23,26 @@ test('recuperación valida token de un solo uso y destinatario fijo',async()=>{
  assert.equal(await a.resetPassword('b'.repeat(64),'LongPassword123'),false);assert.equal(await a.resetPassword('a'.repeat(64),'short'),false);
  assert.equal(await a.resetPassword('a'.repeat(64),'LongPassword123'),true);assert.equal(await a.resetPassword('a'.repeat(64),'AnotherPass123'),false);assert.equal(await a.currentHash(),'new:LongPassword123');
 });
+
+test('conversion web deduplica pedidos pagados, incluye compras atribuidas aunque falte un evento de carrito y distingue ventas generales',()=>{
+ const day=new Date('2026-12-10T12:00:00Z'),next=new Date('2026-12-11T12:00:00Z');
+ const e=(visitor,stage,orderId,createdAt=day)=>({visitor,stage,orderId,createdAt,session:visitor,source:'directo',productId:1});
+ const events=[e('a','visit'),e('b','visit'),e('c','visit'),e('a','order',1),e('a','order',1),e('a','order',2),e('b','cart'),e('b','order',3),e('c','checkout'),e('c','order',4),e('unknown','order',5),e('a','visit',null,next)];
+ const d=mod.exports.buildMetrics(events,[{id:1,total:100},{id:2,total:200},{id:4,total:300},{id:5,total:400},{id:6,total:500}],2);
+ assert.equal(d.webBuyers,2);assert.equal(d.webPaidOrders,3);assert.equal(d.webSales,600);assert.equal(d.sales,1500);
+ assert.deepEqual(d.funnel,[3,3,3,2,2,1]);assert.ok(Math.abs(d.conversion-200/3)<1e-8);
+ assert.equal(d.daily[0].buyers,2);assert.equal(d.daily[1].buyers,1);assert.equal(d.daily[1].conversion,100);
+});
+test('login conserva recuperación, animación y envío de formulario; dashboard selecciona fecha sin biblioteca gráfica',()=>{
+ const html=fs.readFileSync(path.resolve(__dirname,'../../docs/admin.html'),'utf8');
+ const css=fs.readFileSync(path.resolve(__dirname,'../../docs/assets/css/admin-marketing.css'),'utf8');
+ const ui=fs.readFileSync(path.resolve(__dirname,'../../docs/assets/js/admin-marketing.js'),'utf8');
+ assert.equal((html.match(/pathLength="100"/g)||[]).length,10);assert.match(html,/id="forgotPassword"/);assert.match(html,/id="loginButtonText"/);assert.match(css,/prefers-reduced-motion:reduce/);
+ const src=ui.slice(ui.indexOf(' const dateLabel='),ui.indexOf(' async function load()'));
+ const els=new Map();const node=()=>({value:'',disabled:false,textContent:'',children:[],listeners:{},replaceChildren(){this.children=[]},append(x){this.children.push(x)},addEventListener(k,v){this.listeners[k]=v},querySelectorAll(){return []}});
+ const $=id=>{if(!els.has(id))els.set(id,node());return els.get(id);};
+ const env=new Function('$','el','text','num','pct','window','Chart','let chart=null,rows=[],selectedIndex=0,series="all";'+src+'\nreturn {renderDaily,selectDay,getState:()=>({selectedIndex,rows})};')($,(_tag,value)=>({...node(),textContent:value}),(id,value)=>{$(id).textContent=value;},String,v=>v==null?'—':v+'%',{addEventListener(){}},undefined);
+ env.renderDaily([{date:'2026-12-10',visitors:3,cart:2,buyers:2,conversion:66.7},{date:'2026-12-11',visitors:1,cart:1,buyers:1,conversion:100}]);
+ assert.equal($('dayBuyers').textContent,'1');$('marketingScrubber').listeners.input({target:{value:'0'}});assert.equal($('dayBuyers').textContent,'2');assert.equal($('marketingDay').value,'0');
+ env.renderDaily([]);assert.equal($('marketingScrubber').disabled,true);assert.equal($('dayVisitors').textContent,'—');
+});
