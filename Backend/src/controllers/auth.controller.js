@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const {currentHash,digest}=require('../services/admin-access.service');
 
 async function login(req, res, next) {
     try {
@@ -14,7 +15,7 @@ async function login(req, res, next) {
 
         const adminEmail = process.env.ADMIN_EMAIL;
         const adminPasswordHash =
-            process.env.ADMIN_PASSWORD_HASH;
+            await currentHash();
 
         if (!adminEmail || !adminPasswordHash) {
             throw new Error(
@@ -42,6 +43,7 @@ async function login(req, res, next) {
             {
                 sub: adminEmail,
                 role: 'admin',
+                credentialVersion: digest(adminPasswordHash),
                 tenant: 'floristeria-magno'
             },
             process.env.JWT_SECRET,

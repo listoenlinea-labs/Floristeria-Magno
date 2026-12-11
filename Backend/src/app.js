@@ -222,6 +222,7 @@ app.get('/api/health/database', async (req, res, next) => {
  * Rutas de autenticación.
  */
 app.use('/api/auth', authRoutes);
+app.use('/api/floristeria-magno/marketing', require('./routes/marketing.routes'));
 
 
 /*

@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
+const {currentHash,digest}=require('../services/admin-access.service');
 
-function authenticateToken(req, res, next) {
+async function authenticateToken(req, res, next) {
     const authorizationHeader = req.headers.authorization;
 
     if (!authorizationHeader) {
@@ -30,6 +31,8 @@ function authenticateToken(req, res, next) {
             }
         );
 
+        const hash=await currentHash();
+        if(!hash||payload.credentialVersion!==digest(hash))return res.status(401).json({ok:false,message:'Vuelve a iniciar sesión.'});
         req.user = payload;
 
         next();
