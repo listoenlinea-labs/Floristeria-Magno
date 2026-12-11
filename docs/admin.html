@@ -17,53 +17,57 @@
     <link rel="stylesheet" href="assets/css/admin-experience.css?v=1">
     <link rel="stylesheet" href="assets/css/admin-image-audit.css?v=1">
     <link rel="stylesheet" href="assets/css/admin-polish.css?v=2">
-    <link rel="stylesheet" href="assets/css/admin-marketing.css?v=1">
+    <link rel="stylesheet" href="assets/css/admin-marketing.css?v=2">
 </head>
 
 <body class="page-admin">
     <main class="admin-shell">
 
-        <section id="loginView" class="login-card glass">
-            <div class="mb-4">
-                <div class="brand">Floristería <span>Magno</span></div>
-                <p class="small-muted mt-2 mb-0">
-                    Acceso privado para administración y reparto.
-                    El panel mostrará únicamente las funciones autorizadas
-                    para cada usuario.
-                </p>
-            </div>
-
-            <div class="mb-3">
-                <label for="loginUser">Usuario</label>
-                <input id="loginUser" class="form-control" placeholder="Correo electrónico" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email">
-            </div>
-
-            <div class="mb-3">
-                <label for="loginPass">
-                    Contraseña
-                </label>
-
-                <div class="magno-password-field">
-                    <input id="loginPass" type="password" class="form-control" placeholder="Contraseña"
-                        autocomplete="current-password">
-
-                    <button type="button" class="magno-password-toggle" id="toggleLoginPassword"
-                        aria-label="Mostrar contraseña" aria-pressed="false" onclick="togglePasswordVisibility()">
-                        <i class="bi bi-eye" id="toggleLoginPasswordIcon"></i>
-                    </button>
+        <section id="loginView" class="magno-login-page">
+            <aside class="magno-login-showcase">
+                <svg class="magno-floral-art" viewBox="0 0 520 280" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs><g id="magnoBloom"><path d="M0 0C-27-13-27-34-10-31C-7-49 15-48 19-29C39-29 36-7 0 0Z" fill="#e5a8b9" stroke="#b96985" stroke-width="2"/><path d="M-10-31Q-10-15 10-14M19-29Q5-30 0-12M0 0V92M0 50Q-35 15-43 38Q-30 62 0 65M0 72Q30 43 39 57Q32 76 0 81" stroke="#89a58b" stroke-width="2.5" stroke-linecap="round"/><path d="M-10-31Q-10-15 10-14M19-29Q5-30 0-12" stroke="#b96985" stroke-width="2"/></g></defs>
+<circle class="magno-sun" cx="408" cy="54" r="47" fill="#f6c9d2" opacity=".65"/>
+<path d="M0 253Q100 230 180 248T360 247T520 251V280H0Z" fill="#e9eee3"/>
+<g class="magno-flower" transform="translate(72 135)"><use href="#magnoBloom"/></g><g class="magno-flower-two" transform="translate(134 165) scale(.85)"><use href="#magnoBloom"/></g>
+<g class="magno-flower" transform="translate(393 143) scale(1.15)"><use href="#magnoBloom"/></g><g class="magno-flower-two" transform="translate(453 171) scale(.78)"><use href="#magnoBloom"/></g>
+<path d="M197 174L222 259H298L323 174Z" fill="#f8e9df" stroke="#bd8b89" stroke-width="2"/><path d="M204 192L316 192M215 230L305 230" stroke="#deb4b3" stroke-width="2"/>
+<g transform="translate(231 121) rotate(-18)"><use href="#magnoBloom"/></g><g transform="translate(263 104)"><use href="#magnoBloom"/></g><g transform="translate(290 134) rotate(17) scale(.86)"><use href="#magnoBloom"/></g><path d="M257 200Q230 179 237 198Q247 214 260 204Q283 219 282 199Q279 185 260 200" stroke="#b96985" stroke-width="3"/>
+<path d="M24 255H496" stroke="#aab8a3" stroke-width="2" stroke-linecap="round"/></svg>
+                <div class="magno-login-brand"><img src="assets/img/icon/logo_lpb.png" alt="Floristería Magno" width="76" height="76"><div><strong>Floristería Magno</strong><span>Portal administrativo</span></div></div>
+                <div class="magno-login-showcase-copy"><h1>Flores para <em>cada historia.</em></h1><p>Cuida cada detalle de tu floristería desde un solo lugar.</p></div>
+            </aside>
+            <div class="magno-login-form-section"><div class="magno-login-inner">
+                <div class="magno-login-heading"><div class="magno-welcome" role="img" aria-label="Bienvenido"><svg class="magno-signature" viewBox="0 0 390 116" role="presentation" focusable="false" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round">
+      <path pathLength="100" d="M7 90 C20 89 35 66 50 29 C56 15 65 14 61 28 C51 56 37 86 30 91 C20 99 15 87 24 77 C36 64 67 56 79 37 C91 17 67 7 48 17 C35 24 28 33 28 42 M48 57 C68 47 89 52 85 70 C81 87 55 98 37 88 C46 90 66 93 96 72"/>
+      <path pathLength="100" d="M96 72 C100 65 104 57 108 55 C104 67 98 82 105 84 C112 86 119 77 124 71 M110 43 l2 -3"/>
+      <path pathLength="100" d="M124 71 C136 67 145 55 136 54 C125 53 117 72 123 80 C130 90 146 81 154 70"/>
+      <path pathLength="100" d="M154 70 C158 64 161 56 164 55 L155 85 C165 67 178 53 184 57 C190 61 175 81 183 84 C190 86 198 75 203 68"/>
+      <path pathLength="100" d="M203 68 C209 57 214 55 212 63 C207 78 209 86 216 83 C227 77 235 59 230 55 C226 53 225 62 233 65 C238 67 244 65 247 62"/>
+      <path pathLength="100" d="M247 62 C256 56 260 52 256 51 C245 49 234 68 240 79 C246 89 260 81 267 70"/>
+      <path pathLength="100" d="M267 70 C271 64 275 55 277 55 L269 85 C279 66 290 54 296 57 C302 60 287 80 295 84 C301 86 308 76 313 69"/>
+      <path pathLength="100" d="M313 69 C317 62 320 56 323 55 C319 68 314 81 320 84 C326 87 334 77 338 70 M325 43 l2 -3"/>
+      <path pathLength="100" d="M338 70 C347 52 358 54 357 63 C355 75 344 86 337 83 C329 78 336 64 344 57 C350 52 356 56 357 62 C368 41 377 13 371 13 C361 13 352 56 352 74 C352 86 359 86 365 76"/>
+      <path pathLength="100" d="M365 76 C371 59 382 56 384 65 C386 75 375 88 368 84 C361 80 366 68 371 65 C377 61 382 67 387 65"/>
+    </g>
+  </svg></div>
+                    <h2>Un gusto verte de nuevo.</h2><p>Inicia sesión para continuar en tu floristería.</p>
                 </div>
-            </div>
-
-            <p id="loginStatus" class="magno-login-status" role="status" hidden></p>
-            <button class="btn-gold w-100" id="loginButton" onclick="loginPanel()">
-                Entrar al panel
-            </button>
-
-            <button type="button" id="forgotPassword" class="magno-forgot">Olvidé mi contraseña</button>
-            <p class="small-muted mt-3 mb-0">
-                Las funciones disponibles dependen de las
-                credenciales utilizadas.
-            </p>
+                <form id="magnoLoginForm" novalidate>
+                    <div class="magno-login-group"><label for="loginUser">Usuario o correo electrónico</label>
+                        <div class="magno-password-field"><i class="bi bi-envelope magno-login-icon" aria-hidden="true"></i><input id="loginUser" class="form-control" placeholder="Tu usuario o correo" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email"></div></div>
+                    <div class="magno-login-group"><label for="loginPass">Contraseña</label>
+                        <div class="magno-password-field"><i class="bi bi-lock magno-login-icon" aria-hidden="true"></i><input id="loginPass" type="password" class="form-control" placeholder="Escribe tu contraseña" autocomplete="current-password">
+                        <button type="button" class="magno-password-toggle" id="toggleLoginPassword" aria-label="Mostrar contraseña" aria-pressed="false" onclick="togglePasswordVisibility()"><i class="bi bi-eye-slash" id="toggleLoginPasswordIcon"></i></button></div></div>
+                    <div class="magno-login-meta"><label><input type="checkbox" id="rememberLoginUser"> Recordar usuario</label><button type="button" id="forgotPassword" class="magno-forgot">¿Olvidaste tu contraseña?</button></div>
+                    <button class="btn-gold w-100 magno-login-submit" id="loginButton" type="submit"><span id="loginButtonText">Ingresar al portal</span><span aria-hidden="true">→</span></button>
+                    <p id="loginStatus" class="magno-login-status" role="status" hidden></p>
+                </form>
+                <div class="magno-login-help">¿Aún no tienes acceso? <a href="mailto:soluciones@listoenlinea.com">Solicitar acceso</a></div>
+                <div class="magno-login-security"><span aria-hidden="true">●</span> Conexión protegida con autenticación segura</div>
+                <p class="magno-login-credit">Desarrollado por <strong>Listo en Línea</strong></p>
+            </div></div>
         </section>
 
         <dialog id="recoveryDialog" class="magno-recovery">
@@ -2083,7 +2087,7 @@
 
             loginMessage('');
             loginButton.disabled = true;
-            loginButton.textContent =
+            document.getElementById('loginButtonText').textContent =
                 'Verificando acceso...';
 
             const encodedCredentials = btoa(
@@ -2133,8 +2137,8 @@
                 loginMessage(authenticationError.message || 'No se pudo verificar el acceso.');
 
                 loginButton.disabled = false;
-                loginButton.textContent =
-                    'Entrar al panel';
+                document.getElementById('loginButtonText').textContent =
+                    'Ingresar al portal';
 
                 return;
             }
@@ -2153,7 +2157,7 @@
             );
 
             panelRole = detectedRole;
-
+            try{if(document.getElementById('rememberLoginUser').checked)localStorage.setItem('magnoRememberUser',email);else localStorage.removeItem('magnoRememberUser');}catch{}
             showAdminView();
 
             /*
@@ -2175,8 +2179,8 @@
                 alert('El acceso fue correcto, pero no se pudo cargar toda la información. Usa Actualizar.');
             } finally {
                 loginButton.disabled = false;
-                loginButton.textContent =
-                    'Entrar al panel';
+                document.getElementById('loginButtonText').textContent =
+                    'Ingresar al portal';
             }
         }
 
@@ -9059,7 +9063,7 @@
             }
         );
     </script>
-    <script src="assets/js/admin-marketing.js?v=1"></script>
+    <script src="assets/js/admin-marketing.js?v=2"></script>
     <script src="assets/js/admin-experience.js?v=3"></script>
     <script src="assets/js/admin-experience-modals.js?v=3"></script>
     <script src="assets/js/admin-image-audit.js?v=1"></script>
