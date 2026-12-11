@@ -1,6 +1,6 @@
 /* Optional, first-party marketing measurements. No names, emails or message content. */
 (function(){
- const key='magno:analytics-consent',visitorKey='magno:analytics-visitor',sessionKey='magno:analytics-session';
+ const key='magno:analytics-consent',visitorKey='magno:analytics-visitor',sessionKey='magno:analytics-session',durationKey='magno:analytics-duration';
  const api=(['localhost','127.0.0.1'].includes(location.hostname)?'http://localhost:3000':'https://api.listoenlinea.host')+'/api/floristeria-magno/marketing/evento';
  let ids=null,seconds=0,last=0,interval=null,lastCount=0;
  function storage(type,k,v){try{const store=window[type];if(v===undefined)return store.getItem(k);store.setItem(k,v);return v;}catch{return null;}}
@@ -11,14 +11,14 @@
   if(!enabled()||!ids)return;
   try{void fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...ids,stage,source:source(),...extra}),keepalive:true}).catch(()=>{});}catch{}
  }
- function updateTime(){const now=Date.now();if(last)seconds+=Math.min(30,Math.max(0,(now-last)/1000));last=document.hidden?0:now;track('duration',{seconds:Math.floor(seconds)});}
+ function updateTime(){const now=Date.now();if(last)seconds+=Math.min(30,Math.max(0,(now-last)/1000));last=document.hidden?0:now;storage('sessionStorage',durationKey,String(Math.floor(seconds)));track('duration',{seconds:Math.floor(seconds)});}
  function activate(){
   if(!enabled()||ids||!crypto.randomUUID)return;
   const visitor=idFor('localStorage',visitorKey),session=idFor('sessionStorage',sessionKey);if(!visitor||!session)return;
-  ids={visitor,session};last=document.hidden?0:Date.now();lastCount=window.MagnoStore?.cartCount()||0;track('visit');
+  ids={visitor,session};seconds=Math.min(3600,Number(storage('sessionStorage',durationKey))||0);last=document.hidden?0:Date.now();lastCount=window.MagnoStore?.cartCount()||0;track('visit');
   interval=setInterval(updateTime,30000);
  }
- function preference(value){storage('localStorage',key,value);if(value==='yes')activate();else{ids=null;clearInterval(interval);interval=null;try{localStorage.removeItem(visitorKey);sessionStorage.removeItem(sessionKey);}catch{}}}
+ function preference(value){storage('localStorage',key,value);if(value==='yes')activate();else{ids=null;clearInterval(interval);interval=null;try{localStorage.removeItem(visitorKey);sessionStorage.removeItem(sessionKey);sessionStorage.removeItem(durationKey);}catch{}}}
  window.MagnoAnalytics={track,identity:()=>enabled()?ids:null};
  function setup(){
   activate();
