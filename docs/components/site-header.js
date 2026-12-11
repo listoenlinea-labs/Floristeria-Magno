@@ -165,7 +165,7 @@ class SiteHeader extends HTMLElement {
         .header-actions { display:flex; align-items:center; gap:8px; flex:none; order:2; }
         .assistant-toggle { width:44px; height:44px; flex:none; display:grid; place-items:center;
           color:#08765e; background:#e9f8f0; border:1px solid #bce4d1; border-radius:12px; cursor:pointer; }
-        .assistant-toggle svg { width:24px; height:24px; }
+        .assistant-toggle svg { width:26px; height:26px; flex:none; }
         .assistant-toggle:hover { background:#d7f3e5; }
         .assistant-toggle:focus-visible { outline:3px solid #08765e; outline-offset:2px; }
         @media (min-width:992px) { .header-actions { order:3; } .nav-menu { margin-left:auto; } }
@@ -410,8 +410,9 @@ class SiteHeader extends HTMLElement {
 
           <div class="header-actions">
           <button class="assistant-toggle" type="button" aria-label="Abrir asistente de compras" title="Asistente de compras 24/7" aria-haspopup="dialog" aria-expanded="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="6" width="18" height="14" rx="5"/><path d="M12 6V3M10 3h4M3 12H1m20 0h2M9 16h6"/><circle cx="8.5" cy="11.5" r="1" fill="currentColor"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 14.3c-3.9 0-7-2.7-7-6.1 0-1.9 1-3.6 2.6-4.5.7 1.1 1.9 1.9 3.2 2.2C10.6 4 11.7 2.5 13 2c.6 1.7 2 2.8 3.5 3.5C18 6.2 19 7.6 19 9.3c0 2.9-3.1 5-7 5Z"/>
+              <path d="M7.6 3.7c.2 3.4 2.4 5.6 5.4 6.1 1.7.3 3.4-.1 4.8-1.2M10.8 5.9c.2 2.2 1.9 3.5 3.9 3.7M12 14.3V22M12 19c-4.2 0-7-1.8-8-5 3.8-.1 6.7 1.6 8 5Zm0 1c4.2 0 7-1.8 8-5-3.8-.1-6.7 1.6-8 5Z"/>
             </svg>
           </button>
           <button
@@ -510,7 +511,7 @@ class SiteHeader extends HTMLElement {
           });
         }
         if (!this.assistant) {
-          const module = await import('./floral-assistant.js?v=1');
+          const module = await import('./floral-assistant.js?v=2');
           if (!this.isConnected) return;
           this.assistant = module.createAssistant(root, assistantToggle);
         }
