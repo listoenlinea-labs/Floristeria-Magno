@@ -1154,6 +1154,7 @@
 
     function buildCheckoutRequest(items = getCartItems()) {
       return {
+        marketing: window.MagnoAnalytics?.identity() || undefined,
         items: items.map(item => ({
           id: String(item.id),
           quantity: Number(item.qty || 0)
@@ -1237,6 +1238,7 @@
         return;
       }
 
+      window.MagnoAnalytics?.track('checkout');
       setCheckoutMessage('', 'info');
       paymentOptionsModal.show();
     });
@@ -1712,6 +1714,7 @@
   <script src="assets/js/mobile-nav.js"></script>
 
   <script defer src="assets/js/site-credit.js?v=1"></script>
+  <script src="assets/js/marketing-events.js?v=1"></script>
 </body>
 
 </html>
