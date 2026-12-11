@@ -1027,3 +1027,46 @@ body.page-catalogo .catalog-sort-trigger i {
         padding-top: 18px !important;
     }
 }
+
+
+/* Los estados del catálogo abarcan todas las columnas, no una tarjeta. */
+body.page-catalogo #productGrid.catalog-state-grid {
+    padding-bottom: 18px !important;
+}
+body.page-catalogo #productGrid > .catalog-status-panel {
+    grid-column: 1 / -1 !important;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: clamp(220px, 35vh, 340px);
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    padding: 24px 16px !important;
+    margin: 0 !important;
+}
+body.page-catalogo #productGrid > .catalog-status-panel h3,
+body.page-catalogo #productGrid > .catalog-status-panel p {
+    width: 100%;
+    max-width: 34rem;
+    margin: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+body.page-catalogo .catalog-connection-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    text-align: center;
+    font-size: .875rem;
+    margin: 12px 0;
+    padding: 0 12px;
+}
+body.page-catalogo .catalog-connection-notice[hidden] { display: none !important; }
+body.page-catalogo .catalog-connection-notice .btn { flex: none; }

@@ -36,7 +36,7 @@
     rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/mobile-nav.css?v=4">
-  <link rel="stylesheet" href="assets/css/storefront-refresh.css?v=8">
+  <link rel="stylesheet" href="assets/css/storefront-refresh.css?v=9">
   <link rel="stylesheet" href="assets/css/site-experience.css?v=1">
   <link rel="preconnect" href="https://api.listoenlinea.host" crossorigin>
   <meta name="robots" content="index,follow,max-image-preview:large" />
@@ -160,8 +160,8 @@
           </div>
         </div>
 
-        <div class="row g-4" id="productGrid">
-          <div class="col-12 text-center py-5">
+        <div class="row g-4 catalog-state-grid" id="productGrid">
+          <div class="col-12 catalog-status-panel" role="status">
             <div class="spinner-border" role="status"></div>
 
             <p class="mt-3">
@@ -680,7 +680,7 @@
       if (emptyState) {
         emptyState.classList.toggle(
           "d-none",
-          visibleProducts > 0
+          !productColumns.length || visibleProducts > 0
         );
       }
     }
@@ -690,7 +690,7 @@
     let catalogLoading = false;
     let catalogLive = false;
     const catalogStatus = document.createElement('div');
-    catalogStatus.className = 'text-center small my-3';
+    catalogStatus.className = 'catalog-connection-notice';
     catalogStatus.setAttribute('role', 'status');
     catalogStatus.hidden = true;
     document.getElementById('productGrid').before(catalogStatus);
@@ -701,7 +701,7 @@
       if (retry) {
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'btn btn-soft btn-sm ms-2';
+        button.className = 'btn btn-soft btn-sm';
         button.textContent = 'Reintentar';
         button.addEventListener('click', loadCatalogProducts);
         catalogStatus.appendChild(button);
@@ -709,11 +709,43 @@
     }
 
     function validCatalog(items) {
-      return Array.isArray(items) && items.every(item =>
-        item && typeof item === 'object' && item.id != null &&
-        String(item.id).trim() && typeof item.nombre === 'string' &&
-        item.precio != null && String(item.precio).trim() &&
-        Number.isFinite(Number(item.precio)) && Number(item.precio) >= 0);
+      return Array.isArray(items) && items.every(isCatalogProduct);
+    }
+
+    function isCatalogProduct(item) {
+      return Boolean(item && typeof item === 'object' &&
+        Number.isSafeInteger(Number(item.id)) && Number(item.id) > 0 &&
+        typeof item.nombre === 'string' && item.nombre.trim() &&
+        (typeof item.precio === 'number' || typeof item.precio === 'string') &&
+        String(item.precio).trim() && Number.isFinite(Number(item.precio)) &&
+        Number(item.precio) >= 0 && item.activo !== false && item.activo !== 0 &&
+        (item.stock == null || (Number.isFinite(Number(item.stock)) && Number(item.stock) > 0)));
+    }
+
+    function parseCatalogResponse(result) {
+      if (!result || result.ok !== true || !Array.isArray(result.data))
+        throw Object.assign(new Error('Respuesta inválida del catálogo'), { code: 'RESPUESTA' });
+      const items = result.data.filter(isCatalogProduct);
+      if (result.data.length && !items.length)
+        throw Object.assign(new Error('Ningún producto válido en la respuesta'), { code: 'DATOS' });
+      if (items.length !== result.data.length)
+        console.warn('[Magno catálogo] Productos omitidos por datos inválidos:', result.data.length - items.length);
+      return { items, partial: items.length !== result.data.length, galleryAvailable: result.galeriaDisponible !== false };
+    }
+
+    function showCatalogState(title, description) {
+      const grid = document.getElementById('productGrid');
+      grid.classList.add('catalog-state-grid');
+      const panel = document.createElement('div');
+      panel.className = 'col-12 catalog-status-panel';
+      panel.setAttribute('role', 'status');
+      const heading = document.createElement('h3');
+      heading.textContent = title;
+      const copy = document.createElement('p');
+      copy.textContent = description;
+      panel.append(heading, copy);
+      grid.replaceChildren(panel);
+      document.getElementById('catalogEmptyState')?.classList.add('d-none');
     }
 
     function readCatalogCache() {
@@ -732,20 +764,31 @@
 
     async function fetchCatalog() {
       let lastError;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        if (attempt) await new Promise(resolve => setTimeout(resolve, attempt * 600));
+      const timeouts = [12000, 18000, 24000];
+      for (let attempt = 0; attempt < timeouts.length; attempt++) {
+        if (attempt) await new Promise(resolve => setTimeout(resolve, attempt * 800));
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 6000);
+        const timer = setTimeout(() => controller.abort(), timeouts[attempt]);
         try {
           const response = await fetch(`${API_BASE_URL}/productos?disponibles=true`, {
             headers: { Accept: 'application/json' }, cache: 'no-store', signal: controller.signal
           });
-          if (!response.ok) throw new Error('HTTP ' + response.status);
-          const result = await response.json();
-          if (!result || !result.ok || !validCatalog(result.data)) throw new Error('Respuesta inválida del catálogo');
-          return result.data;
+          if (!response.ok) throw Object.assign(new Error('HTTP ' + response.status), {
+            code: 'HTTP_' + response.status, status: response.status
+          });
+          let result;
+          try { result = await response.json(); }
+          catch (error) {
+            if (controller.signal.aborted) throw error;
+            throw Object.assign(new Error('La API no devolvió JSON válido'), { code: 'JSON' });
+          }
+          return parseCatalogResponse(result);
         } catch (error) {
-          lastError = error;
+          lastError = controller.signal.aborted ? Object.assign(new Error('Tiempo de espera agotado'), { code: 'TIEMPO' }) :
+            error.code ? error : Object.assign(new Error('No se pudo establecer conexión con la API'), { code: 'RED', cause: error });
+          console.warn('[Magno catálogo] Intento ' + (attempt + 1), lastError.code);
+          // No saturar el servidor ni repetir solicitudes prohibidas o limitadas.
+          if (lastError.status >= 400 && lastError.status < 500 && lastError.status !== 408) break;
         } finally {
           clearTimeout(timer);
         }
@@ -757,30 +800,43 @@
       if (catalogLoading) return;
       catalogLoading = true;
       catalogLive = false;
-      const grid = document.getElementById('productGrid');
       const cached = readCatalogCache();
       try {
-        if (cached) {
-          renderCatalogProducts(cached);
-          catalogNotice('Mostrando el catálogo guardado. Confirmando precios y disponibilidad…');
+        if (cached && cached.length) {
+          try {
+            renderCatalogProducts(cached);
+            catalogNotice('Mostrando el catálogo guardado. Confirmando precios y disponibilidad…');
+          } catch (error) {
+            console.warn('[Magno catálogo] Respaldo no presentable:', error);
+            showCatalogState('Cargando nuestros arreglos…', 'Estamos consultando los productos disponibles.');
+          }
         } else {
-          grid.innerHTML = '<div class="col-12 text-center py-5" role="status">Cargando nuestros arreglos…</div>';
+          showCatalogState('Cargando nuestros arreglos…', 'Estamos consultando los productos disponibles.');
           catalogNotice('');
         }
-        const items = await fetchCatalog();
+        const {items, partial, galleryAvailable} = await fetchCatalog();
+        // Distinguir problemas de presentación de errores de conexión.
         catalogLive = true;
-        renderCatalogProducts(items);
-        writeCatalogCache(items);
-        catalogNotice('');
+        try { renderCatalogProducts(items); }
+        catch (error) { throw Object.assign(new Error('No se pudo presentar el catálogo'), { code: 'VISTA', cause: error }); }
+        if (!partial && galleryAvailable) writeCatalogCache(items);
+        catalogNotice(partial ? 'Algunos arreglos no están disponibles temporalmente. Puedes consultar los demás.' : '');
       } catch (error) {
         catalogLive = false;
-        console.warn('Error al actualizar el catálogo:', error);
-        if (cached) {
-          renderCatalogProducts(cached);
-          catalogNotice('Catálogo guardado: los precios y la disponibilidad pueden haber cambiado. Actualiza para comprar.', true);
-        } else {
-          grid.innerHTML = '<div class="col-12 text-center py-5"><h3>Estamos actualizando nuestros arreglos</h3><p>Intenta de nuevo en un momento o contáctanos por WhatsApp.</p></div>';
-          catalogNotice('No pudimos conectar con el catálogo.', true);
+        const code = error.code || 'VISTA';
+        console.warn('[Magno catálogo] Error:', code, error);
+        let recovered = false;
+        if (cached && cached.length) {
+          try {
+            renderCatalogProducts(cached);
+            catalogNotice('Catálogo guardado: los precios y la disponibilidad pueden haber cambiado. Actualiza para comprar. (' + code + ')', true);
+            recovered = true;
+          } catch (_) { /* No ocultar el error si también falla la vista del respaldo. */ }
+        }
+        if (!recovered) {
+          showCatalogState('Estamos actualizando nuestros arreglos', 'Intenta de nuevo en un momento o contáctanos por WhatsApp.');
+          catalogNotice((code === 'HTTP_429' ? 'El servicio está recibiendo demasiadas solicitudes. Intenta más tarde.' :
+            code === 'VISTA' ? 'No pudimos mostrar el catálogo.' : 'No pudimos consultar el catálogo.') + ' (' + code + ')', true);
         }
       } finally {
         catalogLoading = false;
@@ -795,17 +851,10 @@
       );
 
         if (!items.length) {
-          grid.innerHTML = `
-                <div class="col-12 text-center py-5">
-                    <h3>No hay productos disponibles</h3>
-                    <p>
-                        Pronto agregaremos nuevos arreglos.
-                    </p>
-                </div>
-            `;
-
+          showCatalogState('No hay productos disponibles', 'Pronto agregaremos nuevos arreglos.');
           return;
         }
+        grid.classList.remove('catalog-state-grid');
 
         grid.innerHTML = items.map((product, productIndex) => {
           const category = normalizeCategory(
@@ -2039,7 +2088,7 @@
 
     updateCartBadge();
   </script>
-  <script type="module" src="components/site-header.js"></script>
+  <script type="module" src="components/site-header.js?v=4"></script>
   
   <script src="assets/js/mobile-nav.js"></script>
   <script defer src="assets/js/site-credit.js?v=1"></script>

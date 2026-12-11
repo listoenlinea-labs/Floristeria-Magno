@@ -43,3 +43,27 @@ test('se conserva rosa, avatar oficial y envío accesible sin abrir el teclado a
  assert.match(chat,/busy=value;syncComposer\(\)/);
  assert.match(chat,/stopViewport\?\.\(\)/);
 });
+
+test('saludo breve, recomendaciones contextualizadas y cortesía sin perder la selección',()=>{
+ const source=chat.replace(/export (const|function)/g,'$1').replace(/import\.meta\.url/g,"'https://example.invalid/components/floral-assistant.js'");
+ const {parseIntent,selectProducts,recommendationMessage}=new Function('location','URL',source+'\nreturn {parseIntent,selectProducts,recommendationMessage};')({hostname:'example.invalid'},URL);
+ const criteria=parseIntent('Busco algo romántico con presupuesto de 500 pesos');
+ const items=[{id:1,nombre:'Rosas rojas',precio:450},{id:2,nombre:'Rosas rojas premium',precio:900}];
+ assert.deepEqual(selectProducts(items,criteria).map(p=>p.id),[1]);
+ const reply=recommendationMessage(1,criteria);
+ assert.match(reply,/romántico/);assert.match(reply,/500/);assert.match(reply,/envío/);
+ assert.match(recommendationMessage(2,{}),/2 opciones/);
+ assert.doesNotMatch(recommendationMessage(2,{}),/undefined/);
+ assert.match(chat,/if\(!greeted\)\{greeted=true;if\(!checkout\)home\(true\);\}/);
+ assert.ok(chat.indexOf('gracias(?: por')<chat.indexOf("    clearActions();\n    if(/^(reiniciar"));
+ assert.match(chat,/finally\{progress\.remove\(\);/);
+});
+test('botón rosa y versiones coherentes en todas las páginas públicas con encabezado',()=>{
+ assert.match(header,/background:#f8e1e8/);
+ assert.match(header,/animation:magnoAssistantHello 4\.8s ease-out 3/);
+ assert.match(header,/import\('\.\/floral-assistant\.js\?v=4'\)/);
+ for(const page of ['index','carrito','pago','nosotros','rastreo']){
+  const html=fs.readFileSync(path.resolve(__dirname,'../../docs/'+page+'.html'),'utf8');
+  assert.match(html,/src="components\/site-header\.js\?v=4"/);
+ }
+});

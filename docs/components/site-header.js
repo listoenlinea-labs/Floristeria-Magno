@@ -164,7 +164,7 @@ class SiteHeader extends HTMLElement {
 
         .header-actions { display:flex; align-items:center; gap:8px; flex:none; order:2; }
         .assistant-toggle { width:44px; height:44px; flex:none; display:grid; place-items:center; position:relative;
-          color:#963d5b; background:#fbe9ee; border:1px solid #efd0db; border-radius:12px; cursor:pointer; }
+          color:#963d5b; background:#f8e1e8; border:1px solid #eac2d0; border-radius:12px; cursor:pointer; }
         .assistant-toggle > svg { width:26px; height:26px; flex:none; }
         .assistant-toggle:hover { background:#f7dce5; }
         .assistant-toggle:focus-visible { outline:3px solid #963d5b; outline-offset:2px; }
@@ -172,11 +172,11 @@ class SiteHeader extends HTMLElement {
           display:grid; place-items:center; background:#963d5b; color:white; border:2px solid white;
           border-radius:7px 7px 7px 2px; font:700 10px/1 system-ui,sans-serif; letter-spacing:.3px; pointer-events:none; }
         .assistant-toggle:not([aria-expanded="true"]):not(:disabled) .assistant-chat-mark {
-          animation:magnoAssistantHello 2.8s ease-out 2; }
+          animation:magnoAssistantHello 4.8s ease-out 3; }
         @keyframes magnoAssistantHello {
-          0%, 60%, 100% { transform:scale(1); box-shadow:0 0 0 0 #963d5b00; }
-          12% { transform:scale(1.13); box-shadow:0 0 0 4px #963d5b20; }
-          30% { transform:scale(1); box-shadow:0 0 0 7px #963d5b00; }
+          0%, 30%, 100% { transform:scale(1); box-shadow:0 0 0 0 #963d5b00; }
+          8% { transform:scale(1.16); box-shadow:0 0 0 4px #963d5b29; }
+          18% { transform:scale(1); box-shadow:0 0 0 7px #963d5b00; }
         }
         @media(prefers-reduced-motion:reduce){ .assistant-toggle .assistant-chat-mark{animation:none!important;} }
         @media (min-width:992px) { .header-actions { order:3; } .nav-menu { margin-left:auto; } }
@@ -523,7 +523,7 @@ class SiteHeader extends HTMLElement {
           });
         }
         if (!this.assistant) {
-          const module = await import('./floral-assistant.js?v=3');
+          const module = await import('./floral-assistant.js?v=4');
           if (!this.isConnected) return;
           this.assistant = module.createAssistant(root, assistantToggle);
         }
