@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const {currentHash}=require('../services/admin-access.service');
 
 function obtenerCredencialesBasicas(req) {
     const authorizationHeader =
@@ -110,9 +111,7 @@ async function adminORepartidorAuth(
                 expectedEmail:
                     process.env.ADMIN_EMAIL,
 
-                expectedPasswordHash:
-                    process.env
-                        .ADMIN_PASSWORD_HASH
+                expectedPasswordHash: credentials.email===process.env.ADMIN_EMAIL?.trim().toLowerCase()?await currentHash():null
             });
 
         if (validAdmin) {
@@ -165,7 +164,7 @@ async function adminORepartidorAuth(
             error.message
         );
 
-        return res.status(401).json({
+        return res.status(503).json({
             ok: false,
             message:
                 'No fue posible validar las credenciales'
