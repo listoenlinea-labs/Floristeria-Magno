@@ -162,6 +162,20 @@ class SiteHeader extends HTMLElement {
   display: none;
 }
 
+        .header-actions { display:flex; align-items:center; gap:8px; flex:none; order:2; }
+        .assistant-toggle { width:44px; height:44px; flex:none; display:grid; place-items:center;
+          color:#08765e; background:#e9f8f0; border:1px solid #bce4d1; border-radius:12px; cursor:pointer; }
+        .assistant-toggle svg { width:24px; height:24px; }
+        .assistant-toggle:hover { background:#d7f3e5; }
+        .assistant-toggle:focus-visible { outline:3px solid #08765e; outline-offset:2px; }
+        @media (min-width:992px) { .header-actions { order:3; } .nav-menu { margin-left:auto; } }
+        @media (max-width:991.98px) {
+          .header-inner { gap:10px !important; }
+          .brand-logo { min-width:0; flex-shrink:1 !important; }
+          .brand-logo > span:last-child { min-width:0; font-size:clamp(1rem,3.5vw,1.35rem); line-height:1.15; }
+          .logo-mark { width:44px !important; height:44px !important; flex-basis:44px !important; }
+        }
+        @media(max-width:390px){ .header-inner{padding-inline:10px !important;} .header-actions{gap:5px;} .brand-logo{gap:6px!important;} }
         .menu-toggle {
           display: none;
           width: 44px;
@@ -394,6 +408,12 @@ class SiteHeader extends HTMLElement {
             <span>Floristería <span class="brand-name-accent">Magno</span></span>
           </a>
 
+          <div class="header-actions">
+          <button class="assistant-toggle" type="button" aria-label="Abrir asistente de compras" title="Asistente de compras 24/7" aria-haspopup="dialog" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="6" width="18" height="14" rx="5"/><path d="M12 6V3M10 3h4M3 12H1m20 0h2M9 16h6"/><circle cx="8.5" cy="11.5" r="1" fill="currentColor"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/>
+            </svg>
+          </button>
           <button
             class="menu-toggle"
             type="button"
@@ -405,6 +425,7 @@ class SiteHeader extends HTMLElement {
               <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
             </svg>
           </button>
+          </div>
 
           <nav class="nav-menu" id="siteHeaderMenu" aria-label="Navegación principal">
             <a class="nav-link" href="${pageUrl('nosotros.html')}" data-page="nosotros">Quiénes Somos</a>
@@ -471,6 +492,45 @@ class SiteHeader extends HTMLElement {
     };
 
     toggle.addEventListener('click', toggleMenu);
+
+    const assistantToggle = root.querySelector('.assistant-toggle');
+    let assistantLoading = false;
+    const openAssistant = async (checkout = false) => {
+      if (assistantLoading) return;
+      assistantLoading = true;
+      assistantToggle.disabled = true;
+      closeMenu();
+      try {
+        if (!window.MagnoStore) {
+          await new Promise((resolve,reject)=>{
+            const script=document.createElement('script');
+            script.src=new URL('assets/js/storefront-state.js?v=1',SITE_ROOT).href;
+            script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('Carrito no disponible'));};
+            document.head.append(script);
+          });
+        }
+        if (!this.assistant) {
+          const module = await import('./floral-assistant.js?v=1');
+          if (!this.isConnected) return;
+          this.assistant = module.createAssistant(root, assistantToggle);
+        }
+        this.assistant.open(checkout);
+      } catch (error) {
+        console.warn('Asistente no disponible:', error);
+        assistantToggle.title = 'No se pudo abrir. Intenta nuevamente.';
+        assistantToggle.setAttribute('aria-label','No se pudo abrir el asistente. Intenta nuevamente.');
+        const notice = document.createElement('dialog');
+        notice.style.cssText='border:0;border-radius:16px;padding:20px;max-width:calc(100vw - 32px);font:15px system-ui;box-shadow:0 10px 50px #0004';
+        const message=document.createElement('p');message.textContent='No pudimos abrir el asistente. Intenta otra vez o usa el catálogo.';
+        const dismiss=document.createElement('button');dismiss.textContent='Cerrar';dismiss.type='button';dismiss.onclick=()=>notice.close();
+        notice.append(message,dismiss);root.append(notice);notice.addEventListener('close',()=>notice.remove(),{once:true});notice.showModal();
+      } finally { assistantLoading = false; assistantToggle.disabled = false; }
+    };
+    assistantToggle.addEventListener('click', () => openAssistant());
+    if (this.currentPage === 'carrito' && new URL(location.href).searchParams.get('asistente') === 'pedido') {
+      const url = new URL(location.href);url.searchParams.delete('asistente');history.replaceState(history.state,'',url);
+      openAssistant(true);
+    }
 
     if (whatsappButton) {
       whatsappButton.addEventListener(
@@ -724,6 +784,8 @@ class SiteHeader extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this.assistant?.destroy();
+    this.assistant = null;
     document.removeEventListener('click', this.handleDocumentClick);
     document.removeEventListener('keydown', this.handleEscape);
     window.removeEventListener('resize', this.handleResize);
