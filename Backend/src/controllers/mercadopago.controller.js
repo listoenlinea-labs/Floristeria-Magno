@@ -1,3 +1,4 @@
+const {associateOrder}=require('../services/marketing.service');
 const crypto = require('crypto');
 
 const {
@@ -812,6 +813,7 @@ async function createPendingOrderFromCart({
             });
 
         await transaction.commit();
+        void associateOrder(body?.marketing,orderData.pedido.id);
 
         return {
             ...orderData,
@@ -1505,6 +1507,7 @@ async function crearPreferencia(
 
         await transaction.commit();
         transaction = null;
+        void associateOrder(req.body?.marketing,pedido.id);
 
         return res.status(201).json({
             ok: true,
