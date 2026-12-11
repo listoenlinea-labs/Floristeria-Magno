@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="assets/css/admin-image-audit.css?v=1">
     <link rel="stylesheet" href="assets/css/admin-polish.css?v=2">
     <link rel="stylesheet" href="assets/css/admin-marketing.css?v=2">
+    <link rel="stylesheet" href="assets/css/admin-sidebar.css?v=1">
 </head>
 
 <body class="page-admin">
@@ -88,9 +89,9 @@
         <section id="adminView" class="hidden">
 
             <div class="topbar glass">
-                <div>
-                    <div class="brand">Admin <span>CMS</span></div>
-                    <p class="small-muted mb-0">Control visual de productos, secciones, galería y configuración.</p>
+                <div class="magno-topbar-heading">
+                    <button type="button" id="magnoSidebarToggle" class="magno-sidebar-toggle" aria-label="Mostrar menú" aria-controls="magnoSidebar" aria-expanded="false"><i class="bi bi-list" aria-hidden="true"></i></button>
+                    <div><div class="brand">Admin <span>CMS</span></div><p class="small-muted mb-0" id="magnoCurrentSection">Catálogo</p></div>
                 </div>
 
                 <div class="admin-topbar-actions d-flex gap-2 flex-wrap">
@@ -104,44 +105,51 @@
                         <span>Nuevo producto</span>
                     </button>
 
-                    <button class="btn-soft admin-header-btn" onclick="logoutAdmin()">
-                        <i class="bi bi-box-arrow-right"></i>
-                        <span>Salir</span>
-                    </button>
+
                 </div>
             </div>
 
-            <div class="tabs-card glass" id="panelTabs">
-                <button class="tab-btn active" id="productsTabButton" onclick="setTab('products', this)">
+            <dialog id="magnoSidebar" aria-labelledby="magnoSidebarTitle">
+                <div class="magno-sidebar-shell">
+                    <header class="magno-sidebar-brand">
+                        <img src="assets/img/icon/logo_lpb.png" alt="" width="60" height="60">
+                        <div><h2 id="magnoSidebarTitle">Floristería Magno</h2><p id="magnoSidebarRole">Portal administrativo</p></div>
+                        <button type="button" id="magnoSidebarClose" class="magno-sidebar-close" aria-label="Ocultar menú" autofocus><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+                    </header>
+                    <nav id="panelTabs" aria-label="Secciones del panel">
+                        <div class="magno-sidebar-group"><h3>Comercial</h3><button class="tab-btn active" id="productsTabButton" onclick="setTab('products', this)">
                     <i class="bi bi-flower1"></i> Catálogo
                 </button>
-                <button class="tab-btn" id="ordersTabButton" onclick="setTab('orders', this)">
+<button class="tab-btn" id="ordersTabButton" onclick="setTab('orders', this)">
                     <i class="bi bi-calendar2-heart"></i>
                     Historial de pedidos
                 </button>
-                <button class="tab-btn" id="salesTabButton" onclick="setTab('sales', this)">
+<button class="tab-btn" id="salesTabButton" onclick="setTab('sales', this)">
                     <i class="bi bi-graph-up-arrow"></i>
                     Ventas
                 </button>
-                <button class="tab-btn hidden" id="marketingTabButton" onclick="setTab('marketing', this)"><i class="bi bi-stars"></i> Marketing inteligente</button>
-                <button class="tab-btn" id="deliveryTabButton" onclick="openDeliveryTab(this)">
+<button class="tab-btn hidden" id="marketingTabButton" onclick="setTab('marketing', this)"><i class="bi bi-stars"></i> Marketing inteligente</button></div>
+                        <div class="magno-sidebar-group"><h3>Operación</h3><button class="tab-btn" id="deliveryTabButton" onclick="openDeliveryTab(this)">
                     <i class="bi bi-truck"></i>
                     Repartidor
-                </button>
-                <button class="tab-btn" id="galleryTabButton" onclick="setTab('gallery', this)">
+                </button></div>
+                        <div class="magno-sidebar-group"><h3>Contenido y configuración</h3><button class="tab-btn" id="galleryTabButton" onclick="setTab('gallery', this)">
                     <i class="bi bi-images"></i> Galería
                 </button>
-                <button class="tab-btn" id="heroBackgroundsTabButton" onclick="setTab('heroBackgrounds', this)">
+<button class="tab-btn" id="heroBackgroundsTabButton" onclick="setTab('heroBackgrounds', this)">
                     <i class="bi bi-image-alt"></i> Fondos Hero
                 </button>
-                <button class="tab-btn" id="specialDatesTabButton" onclick="setTab('specialDates', this)">
+<button class="tab-btn" id="specialDatesTabButton" onclick="setTab('specialDates', this)">
                     <i class="bi bi-calendar-event"></i>
                     Fechas especiales
                 </button>
-                <button class="tab-btn" id="settingsTabButton" onclick="setTab('settings', this)">
+<button class="tab-btn" id="settingsTabButton" onclick="setTab('settings', this)">
                     <i class="bi bi-gear"></i> Configuración
-                </button>
-            </div>
+                </button></div>
+                    </nav>
+                    <footer class="magno-sidebar-footer"><button type="button" id="magnoSidebarLogout" onclick="logoutAdmin()"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Cerrar sesión</button></footer>
+                </div>
+            </dialog>
 
             <section id="tabProducts">
                 <div class="kpi-grid">
@@ -1882,6 +1890,7 @@
         }
 
         function showLoginView() {
+            window.MagnoAdminSidebar?.close();
             document
                 .getElementById("loginView")
                 .classList
@@ -1946,6 +1955,8 @@
                 isAdmin
             );
             setElementVisible('marketingTabButton',isAdmin);
+            setElementVisible('specialDatesTabButton',isAdmin);
+            window.MagnoAdminSidebar?.setRole(isAdmin ? 'admin' : 'repartidor');
 
             setElementVisible(
                 'galleryTabButton',
@@ -2494,7 +2505,7 @@
         }
 
         function setTab(tab, clickedButton) {
-            if(tab==='marketing'&&panelRole!=='admin')return;
+            if(panelRole!=='admin'&&tab!=='delivery')return;
             currentTab = tab;
             setElementVisible('tabMarketing',tab==='marketing');
 
@@ -2505,6 +2516,7 @@
                 });
 
             clickedButton.classList.add("active");
+            window.MagnoAdminSidebar?.select(clickedButton);
 
             document
                 .getElementById('tabProducts')
@@ -9068,6 +9080,7 @@
     <script src="assets/js/admin-experience-modals.js?v=3"></script>
     <script src="assets/js/admin-image-audit.js?v=1"></script>
     <script src="assets/js/mobile-nav.js"></script>
+    <script src="assets/js/admin-sidebar.js?v=1"></script>
 </body>
 
 </html>
