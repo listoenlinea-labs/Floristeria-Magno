@@ -11,7 +11,7 @@ async function record(value){
  const id=identity(value);if(!id||!stages.has(value.stage))return false;
  const productId=value.stage==='product'&&Number.isSafeInteger(value.productId)&&value.productId>0?value.productId:null;
  if(value.stage==='product'&&!productId)return false;
- const seconds=value.stage==='duration'?Math.min(3600,Math.max(0,Math.floor(Number(value.seconds)||0))):0;
+ const rawSeconds=Number(value.seconds);const seconds=value.stage==='duration'&&Number.isFinite(rawSeconds)?Math.min(3600,Math.max(0,Math.floor(rawSeconds))):0;
  const eventKey=key([id.session,value.stage,productId||0,value.stage==='duration'?Math.floor(seconds/30):0].join(':'));
  await Event.findOrCreate({where:{key:eventKey},defaults:{...id,stage:value.stage,productId,seconds,source:sources.has(value.source)?value.source:'otro',createdAt:new Date()}});
  return true;
