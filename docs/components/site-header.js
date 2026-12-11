@@ -163,11 +163,22 @@ class SiteHeader extends HTMLElement {
 }
 
         .header-actions { display:flex; align-items:center; gap:8px; flex:none; order:2; }
-        .assistant-toggle { width:44px; height:44px; flex:none; display:grid; place-items:center;
-          color:#08765e; background:#e9f8f0; border:1px solid #bce4d1; border-radius:12px; cursor:pointer; }
-        .assistant-toggle svg { width:26px; height:26px; flex:none; }
-        .assistant-toggle:hover { background:#d7f3e5; }
-        .assistant-toggle:focus-visible { outline:3px solid #08765e; outline-offset:2px; }
+        .assistant-toggle { width:44px; height:44px; flex:none; display:grid; place-items:center; position:relative;
+          color:#963d5b; background:#fbe9ee; border:1px solid #efd0db; border-radius:12px; cursor:pointer; }
+        .assistant-toggle > svg { width:26px; height:26px; flex:none; }
+        .assistant-toggle:hover { background:#f7dce5; }
+        .assistant-toggle:focus-visible { outline:3px solid #963d5b; outline-offset:2px; }
+        .assistant-toggle .assistant-chat-mark { position:absolute; top:-5px; right:-4px; width:18px; height:15px;
+          display:grid; place-items:center; background:#963d5b; color:white; border:2px solid white;
+          border-radius:7px 7px 7px 2px; font:700 10px/1 system-ui,sans-serif; letter-spacing:.3px; pointer-events:none; }
+        .assistant-toggle:not([aria-expanded="true"]):not(:disabled) .assistant-chat-mark {
+          animation:magnoAssistantHello 2.8s ease-out 2; }
+        @keyframes magnoAssistantHello {
+          0%, 60%, 100% { transform:scale(1); box-shadow:0 0 0 0 #963d5b00; }
+          12% { transform:scale(1.13); box-shadow:0 0 0 4px #963d5b20; }
+          30% { transform:scale(1); box-shadow:0 0 0 7px #963d5b00; }
+        }
+        @media(prefers-reduced-motion:reduce){ .assistant-toggle .assistant-chat-mark{animation:none!important;} }
         @media (min-width:992px) { .header-actions { order:3; } .nav-menu { margin-left:auto; } }
         @media (max-width:991.98px) {
           .header-inner { gap:10px !important; }
@@ -414,6 +425,7 @@ class SiteHeader extends HTMLElement {
               <path d="M12 14.3c-3.9 0-7-2.7-7-6.1 0-1.9 1-3.6 2.6-4.5.7 1.1 1.9 1.9 3.2 2.2C10.6 4 11.7 2.5 13 2c.6 1.7 2 2.8 3.5 3.5C18 6.2 19 7.6 19 9.3c0 2.9-3.1 5-7 5Z"/>
               <path d="M7.6 3.7c.2 3.4 2.4 5.6 5.4 6.1 1.7.3 3.4-.1 4.8-1.2M10.8 5.9c.2 2.2 1.9 3.5 3.9 3.7M12 14.3V22M12 19c-4.2 0-7-1.8-8-5 3.8-.1 6.7 1.6 8 5Zm0 1c4.2 0 7-1.8 8-5-3.8-.1-6.7 1.6-8 5Z"/>
             </svg>
+            <span class="assistant-chat-mark" aria-hidden="true">···</span>
           </button>
           <button
             class="menu-toggle"
@@ -511,7 +523,7 @@ class SiteHeader extends HTMLElement {
           });
         }
         if (!this.assistant) {
-          const module = await import('./floral-assistant.js?v=2');
+          const module = await import('./floral-assistant.js?v=3');
           if (!this.isConnected) return;
           this.assistant = module.createAssistant(root, assistantToggle);
         }
