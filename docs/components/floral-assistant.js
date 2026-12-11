@@ -69,7 +69,7 @@ const css = [
 '.magno-chat{border:0;padding:0;width:min(480px,calc(100vw - 24px));height:min(690px,calc(100dvh - 32px));max-height:calc(100vh - 24px);max-width:none;border-radius:22px;box-shadow:0 22px 80px #15282055;color:#16332b;background:#efeae2;font:14px/1.45 Inter,system-ui,sans-serif;overflow:hidden;margin:auto}',
 '.magno-chat::backdrop{background:#101c18a0;backdrop-filter:blur(3px)}',
 '.magno-chat *{box-sizing:border-box}.magno-chat button,.magno-chat input,.magno-chat select{font:inherit}.magno-chat button{cursor:pointer}.magno-chat button:disabled{opacity:.55;cursor:wait}',
-'.mc-shell{height:100%;display:flex;flex-direction:column;min-height:0}.mc-head{background:#075e54;color:white;padding:14px 16px;display:flex;gap:12px;align-items:center;flex:none}.mc-avatar{width:43px;height:43px;display:grid;place-items:center;background:#d9f8eb;border-radius:50%;color:#075e54;font-size:24px}.mc-head strong{display:block;font-size:16px}.mc-head small{display:block;color:#d0f1e5;font-size:12px}.mc-close{margin-left:auto;border:1px solid #ffffff55;border-radius:10px;background:transparent;color:#fff;width:38px;height:38px;font-size:22px!important}',
+'.mc-shell{height:100%;display:flex;flex-direction:column;min-height:0}.mc-head{background:#075e54;color:white;padding:14px 16px;display:flex;gap:12px;align-items:center;flex:none}.mc-avatar{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;position:relative;overflow:hidden;background:#fffdfb;border:1px solid #d5e9de;border-radius:50%;color:#075e54;font-size:23px;box-shadow:0 1px 5px #002e2526}.mc-avatar img{position:absolute;inset:0;width:100%;height:100%;padding:3px;object-fit:contain;background:#fffdfb;border-radius:50%}.mc-avatar img[hidden]{display:none}.mc-head strong{display:block;font-size:16px}.mc-head small{display:block;color:#d0f1e5;font-size:12px}.mc-close{margin-left:auto;border:1px solid #ffffff55;border-radius:10px;background:transparent;color:#fff;width:38px;height:38px;font-size:22px!important}',
 '.mc-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 12px;display:flex;flex-direction:column;gap:10px;background-color:#efeae2;background-image:radial-gradient(#bdb4a330 1px,transparent 1px);background-size:18px 18px}',
 '.mc-bubble{max-width:90%;padding:10px 12px;background:#fff;border-radius:4px 14px 14px 14px;box-shadow:0 1px 3px #0001;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}.mc-user{background:#dcf8c6;align-self:flex-end;border-radius:14px 4px 14px 14px}.mc-time{display:block;text-align:right;font-size:10px;color:#6c7975;margin-top:4px}',
 '.mc-actions{display:flex;flex-wrap:wrap;gap:7px;align-self:flex-start}.mc-actions button,.mc-product button{border:1px solid #a9d7c6;border-radius:12px;background:#fff;color:#07634f;font-weight:650;padding:8px 12px;min-height:38px}.mc-actions button:hover,.mc-product button:hover{background:#dcf8e6}',
@@ -85,6 +85,18 @@ export function createAssistant(host, trigger){
   const dialog=node('dialog','magno-chat');dialog.setAttribute('aria-label','Asistente virtual de Floristería Magno');
   const style=node('style');style.textContent=css;host.append(style,dialog);
   const shell=node('section','mc-shell'),head=node('header','mc-head'), avatar=node('span','mc-avatar','✿'),title=node('div');
+  // Reuse the official Magno mark; keep a floral fallback if the image fails.
+  avatar.setAttribute('aria-hidden','true');
+  const avatarLogo=node('img');
+  avatarLogo.alt='';
+  avatarLogo.width=43;
+  avatarLogo.height=43;
+  avatarLogo.decoding='async';
+  avatarLogo.hidden=true;
+  avatarLogo.addEventListener('load',()=>{avatarLogo.hidden=false;},{once:true});
+  avatarLogo.addEventListener('error',()=>{avatarLogo.remove();},{once:true});
+  avatar.append(avatarLogo);
+  avatarLogo.src=new URL('assets/img/icon/logo_lpb.png',rootUrl).href;
   title.append(node('strong','','Asistente Magno'),node('small','','● Asistente automático · 24/7'));
   const close=node('button','mc-close','×');close.type='button';close.setAttribute('aria-label','Cerrar conversación');
   head.append(avatar,title,close);
