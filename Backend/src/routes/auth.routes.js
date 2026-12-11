@@ -13,6 +13,15 @@ const repartidorAuth = require(
 );
 
 const router = express.Router();
+const rateLimit=require('express-rate-limit');
+const {requestReset,resetPassword}=require('../services/admin-access.service');
+const recoveryLimiter=rateLimit({windowMs:15*60*1000,limit:5,standardHeaders:true,legacyHeaders:false,message:{ok:false,message:'Intenta nuevamente más tarde.'}});
+router.post('/admin/recuperar',recoveryLimiter,async(req,res,next)=>{
+ try{await requestReset(req.body?.email);res.json({ok:true,message:'Si el usuario corresponde a Administración, se enviarán las instrucciones al correo de soporte autorizado.'});}catch(error){next(error);}
+});
+router.post('/admin/restablecer',recoveryLimiter,async(req,res,next)=>{
+ try{if(!await resetPassword(req.body?.token,req.body?.password))return res.status(400).json({ok:false,message:'Enlace inválido, vencido o contraseña no válida.'});res.json({ok:true,message:'Contraseña actualizada.'});}catch(error){next(error);}
+});
 
 /*
  * Se conserva por compatibilidad.
