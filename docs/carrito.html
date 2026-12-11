@@ -562,6 +562,7 @@
 
     const cartImageAlternatives = new Map();
     const CART_PLACEHOLDER = 'assets/img/icon/logo_lpb.png';
+    const CART_LAST_RESORT = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20400%22%3E%3Crect%20width%3D%22400%22%20height%3D%22400%22%20rx%3D%2220%22%20fill%3D%22%23f8e8ea%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23986a75%22%20stroke-width%3D%224%22%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22155%22%20r%3D%2212%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22123%22%20rx%3D%2214%22%20ry%3D%2220%22%2F%3E%3Cellipse%20cx%3D%22232%22%20cy%3D%22155%22%20rx%3D%2220%22%20ry%3D%2214%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22187%22%20rx%3D%2214%22%20ry%3D%2220%22%2F%3E%3Cellipse%20cx%3D%22168%22%20cy%3D%22155%22%20rx%3D%2220%22%20ry%3D%2214%22%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%22200%22%20y%3D%22245%22%20font-family%3D%22sans-serif%22%20font-size%3D%2217%22%20text-anchor%3D%22middle%22%20fill%3D%22%2374535a%22%3EFoto%20no%20disponible%3C%2Ftext%3E%3C%2Fsvg%3E';
 
     function safeImageUrl(value) {
       return window.MagnoStore?.validImage(value) || '';
@@ -711,7 +712,9 @@
         image.src = images[nextIndex];
       } else if (image.src !== new URL(CART_PLACEHOLDER, location.href).href) {
         image.dataset.imageIndex = String(images.length);
-        image.src = CART_PLACEHOLDER;
+        if (image.getAttribute('src') !== CART_LAST_RESORT) image.src = CART_PLACEHOLDER;
+      } else {
+        image.src = CART_LAST_RESORT;
       }
     }, true);
 
