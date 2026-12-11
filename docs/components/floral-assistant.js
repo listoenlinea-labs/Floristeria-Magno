@@ -108,6 +108,7 @@ export function createAssistant(host, trigger){
       if(!matches.length){bubble('No encontré arreglos que coincidan con todos tus criterios. ¿Te gustaría cambiar la búsqueda?');choices([['Quitar ocasión y tipo de flor',()=>{delete criteria.occasion;delete criteria.flower;delete criteria.color;return recommend();}],['Cambiar presupuesto',()=>{state='search';bubble('¿Cuál es tu nuevo presupuesto en pesos?');}],['Nueva búsqueda',home],['Hablar por WhatsApp',human]]);return;}
       bubble('Encontré '+matches.length+' opción'+(matches.length===1?'':'es')+'. Los precios son del arreglo; la entrega se confirma al finalizar el pedido.');
       function showPage(offset){
+        log.querySelectorAll('.mc-product button').forEach(button=>button.disabled=false);
         for(const p of matches.slice(offset,offset+4)){
           const card=node('div','mc-product'),img=node('img'),info=node('div'),images=safeImages(p);let index=0;
           img.alt=p.nombre;img.loading='lazy';
@@ -162,7 +163,7 @@ export function createAssistant(host, trigger){
     ['deliverySlot','Selecciona una ventana de entrega.',v=>[...document.querySelectorAll('.slot-option')].some(b=>b.dataset.slot===v)]
   ];
   function askStep(){
-    if(currentStep>=fields.length){state='review';bubble('Ya tenemos los datos. Revisa tu pedido y el total; el pago se realiza en la pantalla segura de Mercado Pago.');choices([['Revisar y elegir pago',()=>{dialog.close();const target=document.getElementById('choosePaymentBtn');target?.scrollIntoView({block:'center',behavior:'smooth'});if(target&&!target.disabled)target.click();}],['Corregir datos de entrega',()=>{currentStep=0;state='delivery';askStep();}],['Ver pedido',()=>{dialog.close();document.getElementById('checkout')?.scrollIntoView({block:'start'});}]]);return;}
+    if(currentStep>=fields.length){state='review';bubble('Ya tenemos los datos. Revisa tu pedido y el total; el pago se realiza en la pantalla segura de Mercado Pago.');choices([['Revisar y elegir pago',()=>{dialog.addEventListener('close',()=>{const target=document.getElementById('choosePaymentBtn');target?.scrollIntoView({block:'center',behavior:'smooth'});if(target&&!target.disabled)target.click();},{once:true});dialog.close();}],['Corregir datos de entrega',()=>{currentStep=0;state='delivery';askStep();}],['Ver pedido',()=>{dialog.close();document.getElementById('checkout')?.scrollIntoView({block:'start'});}]]);return;}
     const [id,prompt]=fields[currentStep],el=document.getElementById(id);if(!el){bubble('Completa los datos directamente en el carrito.');dialog.close();return;}
     bubble(prompt);
     if(id==='deliveryMunicipality')choices([...el.options].filter(o=>o.value).map(o=>[o.textContent,()=>{if(o.value==='FUERA_AMG'){bubble('La entrega fuera de la zona de cobertura requiere atención personalizada.');choices([['Hablar por WhatsApp',human],['Elegir otro municipio',askStep]]);}else acceptField(o.value);}]));
@@ -179,6 +180,7 @@ export function createAssistant(host, trigger){
   function human(){if(typeof window.startTrackedWhatsapp==='function'){dialog.close();window.startTrackedWhatsapp('asistente-floral');}else{bubble('Abre la opción WhatsApp del menú para hablar con el equipo.');}}
   async function handle(message){
     const q=normalize(message);if(!q||busy)return;
+    if(/(?:\d[ -]?){13,19}/.test(message)){bubble('Por seguridad, no escribas números de tarjeta en el chat. El pago se realiza en Mercado Pago.');return;}
     if(state==='delivery'){if(q==='cancelar'||q==='volver'){clearActions();cartSummary();return;}acceptField(message);return;}
     bubble(message,true);clearActions();
     if(/^(reiniciar|nueva busqueda|volver|inicio|cancelar)$/.test(q)){home();return;}
@@ -186,11 +188,11 @@ export function createAssistant(host, trigger){
     if(/carrito|mi pedido/.test(q)){cartSummary();return;}
     if(/rastrea|rastrear|seguimiento/.test(q)){bubble('Puedes consultar el estado con el código de rastreo.');choices([['Rastrear pedido',()=>location.assign(new URL('rastreo.html',rootUrl))],['Volver',home]]);return;}
     if(/asesor|humano|whatsapp/.test(q)){choices([['Contactar por WhatsApp',human],['Volver',home]]);return;}
-    if(state==='quantity'){const n=Number(q.match(/^(\d{1,2})(?:\s+arreglos?)?$/)?.[1]);if(Number.isInteger(n)&&n>=1&&n<=99)confirmQty(n);else{bubble('Indica una cantidad entre 1 y 99.');}return;}
+    if(state==='quantity'){const n=Number(q.match(/^(\d{1,2})(?:\s+arreglos?)?$/)?.[1]);if(Number.isInteger(n)&&n>=1&&n<=99)confirmQty(n);else{bubble('Indica una cantidad entre 1 y 99.');choices([['1 arreglo',()=>confirmQty(1)],['2 arreglos',()=>confirmQty(2)],['3 arreglos',()=>confirmQty(3)],['Volver',home]]);}return;}
     if(state==='confirm'&&/^(si|confirmar|agregar|acepto)$/.test(q)){await addSelected();return;}
     if(/^(hola|buenas|buenos dias|buenas tardes|buenas noches)$/.test(q)){home();return;}
     if(/entrega|envio|domicilio|metodos? de pago/.test(q)&&!/(presupuesto|pesos|romantic|rosas|arreglo)/.test(q)){bubble('Entregamos dentro del Área Metropolitana de Guadalajara. El carrito muestra la entrega estimada y las opciones de pago disponibles.');choices([['Buscar arreglos',home],['Mi carrito',cartSummary]]);return;}
-    const updated=parseIntent(message,criteria);
+    const updated=parseIntent(message,/^(ver catalogo|catalogo|todos los arreglos)$/.test(q)?{}:criteria);
     if(JSON.stringify(updated)===JSON.stringify(criteria)&&!/(catalogo|arreglos|flores|opciones|mostrar|ver|buscar|recomienda)/.test(q)){bubble('Puedo ayudarte con el catálogo, el presupuesto, la ocasión y tu pedido. Por ejemplo: “rosas rojas hasta $800”.');choices([['Ver catálogo',()=>handle('Ver catálogo')],['Mi carrito',cartSummary],['Nueva búsqueda',home]]);return;}
     criteria=updated;state='search';await recommend();
   }
