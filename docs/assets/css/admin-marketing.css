@@ -1,0 +1,30 @@
+
+.page-admin .magno-password-field{position:relative;width:100%;display:block}
+.page-admin #loginPass{width:100%!important;padding-right:56px!important;border-radius:14px!important;min-width:0}
+.page-admin #toggleLoginPassword.magno-password-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;border:0;border-radius:10px;background:transparent;color:#65717d;display:grid;place-items:center;font-size:20px;cursor:pointer}
+.page-admin #toggleLoginPassword:hover{background:#f8e8ec;color:#963d5b}
+.magno-login-status{padding:12px;background:#fff2f4;border:1px solid #eac6cf;color:#8a3449;border-radius:12px;font-size:14px}
+.magno-forgot{display:block;margin:16px auto 0;padding:6px;border:0;background:none;color:#963d5b;text-decoration:underline;font-weight:600}
+.magno-recovery{border:1px solid #ebdce0;border-radius:22px;padding:22px;width:min(460px,calc(100% - 32px));max-height:90dvh;overflow:auto;color:#222;background:white}
+.magno-recovery::backdrop{background:#18131880}
+.magno-recovery label{display:block;margin:12px 0 6px}
+.magno-recovery #recoveryStatus{color:#963d5b;font-size:14px}
+#marketingRoot{display:grid;gap:18px;color:#222}
+.marketing-card{border:1px solid #eadfe3;border-radius:20px;padding:20px;background:#fff;min-width:0}
+.marketing-card h2{font-size:1.25rem;margin:0 0 12px}.marketing-card h3{font-size:1.08rem;margin:0 0 12px}
+.marketing-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.marketing-heading button{border:1px solid #eadfe3;border-radius:10px;background:white;padding:6px 12px;font-size:20px}
+.marketing-kpis,.marketing-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.marketing-kpi{padding:16px;border-radius:16px;background:#f8e7ed;display:grid;gap:8px;min-width:0}
+.marketing-kpi:nth-child(2){background:#e6f3eb}.marketing-kpi:nth-child(3){background:#fcf0e0}.marketing-kpi:nth-child(4){background:#e9effb}
+.marketing-kpi strong{font-size:clamp(1.2rem,4vw,1.9rem);overflow-wrap:anywhere}
+.marketing-kpi span,.marketing-note{font-size:13px;color:#696168}
+.marketing-bar{height:12px;background:#f1eeee;border-radius:8px;overflow:hidden;margin:5px 0 14px}.marketing-bar>span{height:100%;display:block;background:#b46985;border-radius:8px}
+.marketing-funnel-label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.marketing-form{display:grid;gap:12px}.marketing-form label{display:grid;gap:5px;font-size:13px;font-weight:600;min-width:0}
+.marketing-form input,.marketing-form select,.marketing-form textarea,#marketingPeriod{width:100%;min-width:0;border:1px solid #e0d6da;border-radius:10px;padding:9px 10px;background:#fff;color:#222;font:16px system-ui}
+.marketing-form input[type=range]{padding:0;accent-color:#963d5b}
+.marketing-record{border-top:1px solid #eee5e8;padding:12px 0;overflow-wrap:anywhere}.marketing-record p{margin:4px 0}
+.marketing-chart{height:245px;position:relative}.marketing-chart canvas{max-width:100%}
+.marketing-insight{padding:14px;background:#f9f2f5;border-radius:12px;margin-top:12px}
+@media(max-width:480px){.marketing-card{padding:15px}.marketing-two{gap:8px}.marketing-kpi{padding:12px}}
